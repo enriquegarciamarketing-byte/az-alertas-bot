@@ -379,12 +379,22 @@
    ],
    "curioso": "1.450 drones lanzados en una noche comparado con 60 drones por hora.",
    "date": "2026-11-17"
+  },
+  {
+   "historia": "Toyota planea reducir su caja a la mitad hasta los 43.400 millones de dólares en cinco años para invertir en vehículos definidos por software",
+   "protagonista": "Toyota Motor",
+   "concepto": "Capital ocioso",
+   "contexto": [
+    "BHP invertirá 4.300 millones de dólares en su proyecto de cobre en Argentina",
+    "La OCU advierte que los alimentos frescos de Navidad suben un 8,6% anual",
+    "Jensen Huang declara durante 12 horas en el Senado de EE. UU.",
+    "Singapore Airlines y Tata inyectan 3.200 millones en Air India"
+   ],
+   "curioso": "Los 50.400 millones de dólares en bonos minoristas en Japón comparados con menús del día",
+   "date": "2026-12-03"
   }
  ],
  "calls": {
-  "2026-11-13": {
-   "gemini-3.8-flash": 1
-  },
   "2026-11-14": {
    "gemini-3.8-flash": 2,
    "gemini-3.5-flash-lite": 1,
@@ -394,14 +404,18 @@
    "gemini-3.8-flash": 2,
    "gemini-3.5-flash-lite": 1,
    "gemini-3.1-flash-lite": 1
+  },
+  "2026-12-03": {
+   "gemini-3.8-flash": 1,
+   "gemini-3.5-flash-lite": 1
   }
  },
  "exhausted": {
-  "2026-11-13": [],
   "2026-11-14": [
    "gemini-3.8-flash"
   ],
-  "2026-11-16": []
+  "2026-11-16": [],
+  "2026-12-03": []
  },
- "last_call": 1794902390.3518407
+ "last_call": 1796285968.7678366
 }
