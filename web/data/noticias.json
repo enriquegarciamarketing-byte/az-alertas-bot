@@ -3350,5 +3350,21 @@
   "category": "empresas",
   "title": "🇺🇸 Sun PhuQuoc Air encarga hasta 20 aviones Boeing 777X por 19.500 millones de dólares",
   "body": "La aerolínea vietnamita eleva a **42.000 millones** sus compras de aviones de fuselaje ancho al fabricante estadounidense tras poco más de un año de operaciones comerciales. El pedido histórico respalda los planes de la compañía para expandir su red de rutas hacia Estados Unidos, Europa y Australia ✈️"
+ },
+ {
+  "id": "003cb3a1e2",
+  "ts": 1797339326,
+  "date": "2026-12-15",
+  "category": "geopolitica",
+  "title": "🇺🇸 EE. UU. firma acuerdos comerciales con India y Vietnam en la cumbre del G20",
+  "body": "Washington ha cerrado pactos bilaterales para reducir aranceles a cambio de compromisos de compra masiva de aviones estadounidenses y otras inversiones estratégicas. India se ha comprometido a importar bienes por valor de **500.000 millones de dólares** en los próximos cinco años, incluyendo chips de Nvidia y equipamiento aeronáutico. Estos movimientos buscan reconfigurar las cadenas de suministro globales y fortalecer los lazos comerciales en Asia."
+ },
+ {
+  "id": "b30ebcef86",
+  "ts": 1797339347,
+  "date": "2026-12-15",
+  "category": "empresas",
+  "title": "$BABA integra su modelo de IA Qwen en el lanzamiento de Apple Intelligence en China",
+  "body": "La compañía china ha confirmado que su tecnología de lenguaje está detrás de las nuevas capacidades de Siri para el mercado chino, marcando un hito en la adopción de sus modelos de IA por parte de grandes tecnológicas globales. Además, Alibaba ha lanzado **HappyOyster 1.5** un nuevo modelo mundial con capacidades de generación de vídeo en tiempo real. Estos avances refuerzan la posición de la empresa en el sector de la inteligencia artificial a pesar del escrutinio regulatorio sobre el acceso a chips avanzados."
  }
 ]
