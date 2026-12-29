@@ -1545,19 +1545,23 @@
   "20f1efac9364fad3": 1798580755.2430158,
   "82cd7996209438bc": 1798580755.2430158,
   "39a3b3a1cdc9481f": 1798580755.2430158,
-  "e0db4c702dd22558": 1798580755.2430158
+  "e0db4c702dd22558": 1798580755.2430158,
+  "9f8b8259877c067d": 1798581686.11633,
+  "26a6f041cd5c28da": 1798581686.11633,
+  "bd2fccda36147c82": 1798581686.11633,
+  "cf02ff842a3380e3": 1798581686.11633,
+  "05fb97a994dfe02e": 1798581686.11633,
+  "186a575b5b437df3": 1798581686.11633,
+  "3d81ae007771eae1": 1798581686.11633,
+  "07e628c77e4e464f": 1798581686.11633,
+  "f67085981be077ed": 1798581686.11633,
+  "59973f693845bb2a": 1798581686.11633,
+  "1a4d48c46078b2ec": 1798581686.11633,
+  "5074502855b2fcb9": 1798581686.11633,
+  "d04c47f357620673": 1798581686.11633,
+  "tg:ultimominutoOTC/192866": 1798581686.11633
  },
  "posted": [
-  {
-   "d": "2026-11-06",
-   "t": 1793964582,
-   "c": "empresas",
-   "tema": "jd com ceconomy adquisicion",
-   "title": "$JD recibe luz verde de la Comisión Europea para la compra de Ceconomy",
-   "cartera": [
-    "JD"
-   ]
-  },
   {
    "d": "2026-11-06",
    "t": 1793967618,
@@ -3112,6 +3116,13 @@
    "c": "mercados",
    "tema": "sp500 dow jones death cross",
    "title": "📉 El S&P 500 y el Dow Jones dibujan un cruce de la muerte en bolsa"
+  },
+  {
+   "d": "2026-12-29",
+   "t": 1798581726,
+   "c": "empresas",
+   "tema": "docgo reverse stock split",
+   "title": "$DCGO DocGo se desploma un 16,6% en el mercado de tarde tras aprobar un contrasplit"
   }
  ],
  "calls": {
@@ -3125,7 +3136,7 @@
   },
   "2026-12-29": {
    "gemini-3.8-flash": 15,
-   "gemini-3.5-flash-lite": 29,
+   "gemini-3.5-flash-lite": 31,
    "gemini-3.1-flash-lite": 2
   }
  },
@@ -3136,11 +3147,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798580758.4824998,
+ "last_call": 1798581721.2134657,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798580755.2430158,
+ "ultima_valoracion": 1798581686.11633,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
