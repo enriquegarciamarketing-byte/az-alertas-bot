@@ -2,7 +2,8 @@ name: Alertas Bursátiles
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # minutos poco usados; en punto y a los cuartos GitHub va saturado y se salta pasadas
+    - cron: "8,23,38,53 * * * *"
   workflow_dispatch:
     inputs:
       modo:
@@ -43,6 +44,14 @@ jobs:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           MODE: ${{ github.event.inputs.modo || 'normal' }}
         run: python bot.py
+
+      - name: Guardar las tarjetas de prueba
+        if: always() && github.event.inputs.modo == 'dry'
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba
+          path: prueba_out/
+          if-no-files-found: ignore
 
       - name: Guardar memoria de lo ya publicado
         id: guardar
