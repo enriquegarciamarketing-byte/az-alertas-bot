@@ -615,30 +615,6 @@
  "posted": [
   {
    "d": "2026-11-05",
-   "t": 1793900260,
-   "c": "empresas",
-   "tema": "euronext resultados recompra",
-   "title": "Euronext bate récord de beneficios y anuncia una recompra de acciones de 350 millones"
-  },
-  {
-   "d": "2026-11-05",
-   "t": 1793902776,
-   "c": "empresas",
-   "tema": "dia venta argentina grupo narvaez",
-   "title": "Dia vende su filial en Argentina por 48 millones y completa su salida del exterior"
-  },
-  {
-   "d": "2026-11-05",
-   "t": 1793909565,
-   "c": "empresas",
-   "tema": "oklo caida valores ia",
-   "title": "$OKLO y los valores de energía nuclear para inteligencia artificial sufren fuertes caídas en bolsa",
-   "cartera": [
-    "OKLO"
-   ]
-  },
-  {
-   "d": "2026-11-05",
    "t": 1793912161,
    "c": "mercados",
    "tema": "mercados caida dow jones nasdaq",
@@ -2183,6 +2159,27 @@
    "cartera": [
     "AMP"
    ]
+  },
+  {
+   "d": "2026-12-29",
+   "t": 1798561744,
+   "c": "empresas",
+   "tema": "google gemini robo codigo",
+   "title": "$GOOGL confirma que un hacker robó código de dos de sus modelos de IA Gemini"
+  },
+  {
+   "d": "2026-12-29",
+   "t": 1798561768,
+   "c": "macro",
+   "tema": "vivienda precios fhfa octubre",
+   "title": "🇺🇸 El precio de la vivienda en EE. UU. cae un 0,6% en octubre, su mayor bajada mensual desde 2011"
+  },
+  {
+   "d": "2026-12-29",
+   "t": 1798561792,
+   "c": "empresas",
+   "tema": "spacex lunarlink satelites luna",
+   "title": "$SPCX pide permiso para montar una red de 605 satélites para la Luna"
   }
  ],
  "calls": {
@@ -2208,5 +2205,10 @@
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798557228.4227185
+ "ultima_valoracion": 1798557228.4227185,
+ "manual": [
+  "2026-12-29-tarde.json#1",
+  "2026-12-29-tarde.json#2",
+  "2026-12-29-tarde.json#3"
+ ]
 }
