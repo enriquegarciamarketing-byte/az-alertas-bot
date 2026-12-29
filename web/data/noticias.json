@@ -3654,5 +3654,13 @@
   "category": "materias_primas",
   "title": "🛢 El Brent se mantiene en los 90 dólares tras confirmar Irán que un petrolero chocó contra una mina en Ormuz",
   "body": "La marina iraní ha informado de que un buque que violaba las normas impactó contra una mina naval mientras transitaba por el estrecho, en una jornada en la que se han reportado nuevos incidentes y un incendio en la zona. Las tensiones en este paso estratégico para el suministro global sostienen los precios del crudo en máximos recientes. El mercado sigue de cerca la seguridad en la región ante posibles cortes de suministro y su reflejo inmediato en los costes energéticos."
+ },
+ {
+  "id": "2ef00ce6e4",
+  "ts": 1798572666,
+  "date": "2026-12-29",
+  "category": "empresas",
+  "title": "Un nuevo ciberataque a la Agencia Tributaria expone los datos de miles de contribuyentes",
+  "body": "La Administración ha detectado nuevos accesos no autorizados a información personal a través de su sede electrónica, en un incidente que vuelve a poner en entredicho la seguridad de los sistemas de Hacienda y se suma al comunicado a mediados de diciembre. En esta ocasión, los accesos se produjeron el pasado 26 de diciembre y permitieron consultar datos como el nombre, el domicilio fiscal y la fecha de nacimiento mediante certificados electrónicos válidos."
  }
 ]
