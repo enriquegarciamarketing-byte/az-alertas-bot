@@ -3638,5 +3638,13 @@
   "category": "empresas",
   "title": "Las acciones de Moderna suben un 7% tras evitar un pago de 1.300 millones",
   "body": "Un tribunal federal de apelaciones de Estados Unidos dictaminó que una ley para contratistas gubernamentales exime a la farmacéutica de las demandas por patentes de la vacuna contra el covid presentadas por Arbutus Biopharma y Genevant Sciences. El fallo anula una decisión previa y evita que la compañía tenga que abonar **1.300 millones de dólares** adicionales tras un acuerdo previo de 950 millones en julio. El mercado reaccionó con alzas del **7%** en la sesión bursátil tras conocerse la resolución judicial."
+ },
+ {
+  "id": "102956ed9f",
+  "ts": 1798568164,
+  "date": "2026-12-29",
+  "category": "empresas",
+  "title": "Anthropic desactiva una función de análisis en la aplicación de Claude tras acusaciones de espionaje",
+  "body": "La compañía ha eliminado un escáner oculto en su herramienta de escritorio que revisaba dispositivos, generando quejas de usuarios por la privacidad. La medida llega mientras los líderes de inteligencia artificial, incluidos los máximos responsables de OpenAI, Meta y Anthropic, han sido convocados a testificar en febrero ante el Congreso de Estados Unidos en la primera gran audiencia sobre seguridad tecnológica de la nueva legislatura."
  }
 ]
