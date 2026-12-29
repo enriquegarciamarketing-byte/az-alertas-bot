@@ -1782,16 +1782,34 @@
   "a64d1ba4678634e6": 1798586145.1309588,
   "a568aeb628eed79d": 1798586145.1309588,
   "884796cf1443dc20": 1798586145.1309588,
-  "ba8d5086aa488c1b": 1798586145.1309588
+  "ba8d5086aa488c1b": 1798586145.1309588,
+  "edd3feb8d4d3e800": 1798587073.8828902,
+  "b5be244fdda852e3": 1798587073.8828902,
+  "fad569498a28e06d": 1798587073.8828902,
+  "4df3f88d5e4b61d7": 1798587073.8828902,
+  "425e65dd30289ffa": 1798587073.8828902,
+  "a352ed1319bdc463": 1798587073.8828902,
+  "14269cab7525d3ed": 1798587073.8828902,
+  "12078711f3e4e729": 1798587073.8828902,
+  "43d73021c92484da": 1798587073.8828902,
+  "30674c1cc8560b14": 1798587073.8828902,
+  "d8028bcfe8f4d90f": 1798587073.8828902,
+  "2df093c27d385eed": 1798587073.8828902,
+  "89d2f8ecca5f33d0": 1798587073.8828902,
+  "1982b6339b6b2a72": 1798587073.8828902,
+  "f98c25377ee5a24d": 1798587073.8828902,
+  "9240486eaa5f179f": 1798587073.8828902,
+  "833947eaea7536bb": 1798587073.8828902,
+  "7611f7b6c15d1b3e": 1798587073.8828902,
+  "74687949301c3659": 1798587073.8828902,
+  "6078cfd3df40ca7a": 1798587073.8828902,
+  "b90099b5ab022cfd": 1798587073.8828902,
+  "a09c9a94ac00ce06": 1798587073.8828902,
+  "d87d14bd8004bfec": 1798587073.8828902,
+  "56d679b4389854b2": 1798587073.8828902,
+  "fdee81933627d938": 1798587073.8828902
  },
  "posted": [
-  {
-   "d": "2026-11-06",
-   "t": 1793972179,
-   "c": "macro",
-   "tema": "empleo eeuu octubre nonfarm payrolls",
-   "title": "🇺🇸 La economía de EE. UU. crea 165.000 empleos en octubre y supera con creces lo previsto"
-  },
   {
    "d": "2026-11-06",
    "t": 1793972200,
@@ -3346,6 +3364,13 @@
    "c": "macro",
    "tema": "vivienda precios espana 2026",
    "title": "🇪🇸 El precio de la vivienda en España despide el año con una subida media del 14,5% en 2026"
+  },
+  {
+   "d": "2026-12-30",
+   "t": 1798587087,
+   "c": "macro",
+   "tema": "euro dolar minimos energia inflacion",
+   "title": "🇪🇺 El euro toca mínimos de 21 meses lastrado por el repunte del 18% en la energía"
   }
  ],
  "calls": {
@@ -3359,7 +3384,7 @@
   },
   "2026-12-29": {
    "gemini-3.8-flash": 15,
-   "gemini-3.5-flash-lite": 36,
+   "gemini-3.5-flash-lite": 37,
    "gemini-3.1-flash-lite": 2
   }
  },
@@ -3370,11 +3395,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798586149.1629899,
+ "last_call": 1798587083.026421,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798586145.1309588,
+ "ultima_valoracion": 1798587073.8828902,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
