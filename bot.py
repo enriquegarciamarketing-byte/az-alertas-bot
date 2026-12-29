@@ -412,13 +412,13 @@ def lint(text, category=""):
     t = re.sub(r"(\d{1,2}):(\d{2})", r"\1.\2", t)          # 15:30 -> 15.30
     t = re.sub(r"\s*:\s*", ", ", t)                         # sin dos puntos
     t = re.sub(r",\s*,", ",", t)
-    t = re.sub(r"\*\*\s*,\s*", "** ", t)
     t = re.sub(r"[ \t]+", " ", t)
 
     parts = [p.strip() for p in re.split(r"\n\s*\n", t) if p.strip()]
     if len(parts) < 2:
         return None
     title, body = parts[0], " ".join(parts[1:])            # un solo párrafo
+    title = re.sub(r"\*\*\s*,\s*", "** ", title)
     title = title.replace("**", "").strip("* ").strip()
     lead = re.match(LEAD_EMOJI, title)
     lead = lead.group(1) + " " if lead and not title.startswith("$") else ""
@@ -434,7 +434,7 @@ def lint(text, category=""):
     for pat in PHRASE_FIXES:
         body = re.sub(pat, "", body, flags=re.I)
     body = re.sub(r"\s+,", ",", re.sub(r",\s*,", ",", body))
-    body = re.sub(r"(^|[.!?]\s+)([a-záéíóúñ])", lambda m: m.group(1) + m.group(2).upper(), body)
+    body = re.sub(r"(^|(?<!UU)(?<!EE)[.!?]\s+)([a-záéíóúñ])", lambda m: m.group(1) + m.group(2).upper(), body)
     sentences = re.split(r"(?<=[.!?])\s+", body)
     sentences = [s for s in sentences if not any(b in s.lower() for b in BANNED)]
     body = " ".join(sentences).strip()
