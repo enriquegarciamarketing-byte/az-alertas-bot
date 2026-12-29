@@ -21,7 +21,9 @@ Además de la actualidad general, el bot vigila las empresas de la cartera AZ (`
 
 Para añadir o quitar una empresa, edita la lista `companies` de `cartera`. `aliases` se buscan en los titulares sin distinguir mayúsculas, `codes` tal cual (tickers) y `q` es la búsqueda de Google News. Con `"propio": true` la empresa tiene un feed para ella sola (las que generan muchísimas noticias, como Alibaba).
 
-Las noticias salen solo con texto, sin imagen ni fuente. En config.json, `"source_link": true` añade "🔗 Fuente [medio]" con la vista previa de la noticia original, y `"images": true` activa fotos de Pixabay.
+Cada noticia sale con el texto arriba y un GIF de marca debajo (`tarjeta.py`), con la cifra, qué es y qué supone para el lector. Las cifras del GIF tienen que salir en el texto y, si algo no cuadra, se usa una versión más simple con el titular. Si el GIF falla va la imagen fija, y si también falla, solo el texto. En config.json, `"tarjeta_animada": false` deja la imagen fija y `"tarjeta": false` la quita. Las fuentes y el logo están en `marca/`.
+
+Con la tarjeta apagada, `"source_link": true` añade "🔗 Fuente [medio]" con la vista previa de la noticia original, y `"images": true` activa fotos de Pixabay.
 
 Las noticias de acciones llevan $TICKER. El resto (macro, Fed, Ormuz, petróleo, cripto...) va sin ticker, con bandera o emoji de categoría.
 
@@ -46,7 +48,7 @@ No actives nunca la facturación en el proyecto de Google Cloud de la clave.
 
 Actions → Alertas Bursátiles → Run workflow
 - `test` publica ya la mejor noticia disponible en el canal
-- `dry` no publica nada, enseña en el log lo que habría publicado
+- `dry` no publica nada ni toca la memoria del bot, enseña en el log lo que habría publicado y deja los GIF en Artifacts, en el archivo `prueba`
 - `normal` igual que la ejecución automática
 
 ## Ajustes (config.json)
@@ -78,3 +80,9 @@ Gemini redacta con las reglas de `brief_prompt.md` a partir de las noticias de 2
 Probar en Actions → Brief diario AZ News → Run workflow
 - `dry` no publica, deja los 8 textos en el log y las 8 imágenes en Artifacts
 - `test` publica ya en el canal
+
+## Radar de otros canales
+
+En `config.json`, `radar.canales` lista los canales públicos de Telegram que sirven de aviso. El bot solo lee su titular para saber qué buscar. Cada aviso tiene que confirmarlo un medio (los feeds o Google News) y se redacta con los datos de ese medio. Su texto no llega al modelo ni se publica. Lo que nadie confirma se descarta y queda en el log.
+
+Si GitHub se salta pasadas, el bot amplía la ventana hasta `max_hueco_minutes` y puede sacar hasta `ponerse_al_dia_posts` noticias de una vez.

@@ -1,6 +1,8 @@
 {
   "telegram_chat": "@AZ_Inversion",
   "images": false,
+  "tarjeta": true,
+  "tarjeta_animada": true,
   "source_link": false,
   "models": [
     "gemini-3.8-flash",
@@ -14,7 +16,10 @@
     0,
     7
   ],
-  "quiet_hours": [1, 6],
+  "quiet_hours": [
+    1,
+    6
+  ],
   "breaking_score": 10,
   "breaking_skip_wait": true,
   "min_minutes_between_posts": 15,
@@ -274,5 +279,18 @@
         "lang": "es"
       }
     ]
+  },
+  "max_hueco_minutes": 480,
+  "ponerse_al_dia_desde": 180,
+  "ponerse_al_dia_posts": 3,
+  "radar": {
+    "canales": [
+      "InvestmentNewsEsp",
+      "ultimominutoOTC",
+      "NoticiasTradingCrypto"
+    ],
+    "buscar_horas": 12,
+    "max_busquedas": 12,
+    "max_por_aviso": 3
   }
 }

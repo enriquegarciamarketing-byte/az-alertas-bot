@@ -26,6 +26,8 @@ from zoneinfo import ZoneInfo
 
 import feedparser
 
+import radar
+import tarjeta
 from web import store as web_store
 import requests
 
@@ -40,7 +42,9 @@ with open(os.path.join(BASE, "config.json"), encoding="utf-8") as fh:
 with open(os.path.join(BASE, "prompt.md"), encoding="utf-8") as fh:
     SYSTEM_PROMPT = fh.read()
 STATE_PATH = os.path.join(BASE, "state.json")
+PRUEBA_DIR = os.path.join(BASE, "prueba_out")   # lo que deja el modo dry para revisarlo
 CARTERA = CFG.get("cartera") or {}
+RADAR = CFG.get("radar") or {}
 
 TZ_ES = ZoneInfo("Europe/Madrid")
 TZ_PT = ZoneInfo("America/Los_Angeles")  # la cuota de Gemini se reinicia a medianoche del Pacífico
@@ -96,11 +100,14 @@ def load_state():
     st.setdefault("calls", {})       # fecha PT -> {modelo: n}
     st.setdefault("exhausted", {})   # fecha PT -> [modelos sin cuota]
     st.setdefault("last_call", 0)
+    st.setdefault("ultima_valoracion", 0)   # última pasada que llegó a valorar noticias
     st.setdefault("photos", [])      # ids de Pexels ya usados, para no repetir foto
     return st
 
 
 def save_state(st):
+    if MODE == "dry":
+        return    # una prueba no puede dejar noticias marcadas como vistas
     now = time.time()
     st["seen"] = {k: v for k, v in st["seen"].items() if now - v < 3 * 86400}
     st["posted"] = st["posted"][-200:]
@@ -535,40 +542,57 @@ def source_link(post, cands):
     return None, None
 
 
-def send_telegram(text, photo=None, link=None):
-    base = f"https://api.telegram.org/bot{TG_TOKEN}"
-    if link and link[0]:
+def acorta(text, tope=1000):
+    """Telegram admite 1024 caracteres cuando el mensaje lleva GIF. Si se pasa, quita las últimas frases."""
+    title, _, body = text.partition("\n\n")
+    frases = re.split(r"(?<=[.!?])\s+", body)
+    while len(frases) > 1 and len(f"{title}\n\n{' '.join(frases)}".replace("**", "")) > tope:
+        frases.pop()
+    return f"{title}\n\n{' '.join(frases)}"
+
+
+def _telegram(metodo, **kw):
+    """True si se ha enviado, False si Telegram lo rechaza."""
+    try:
+        r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/{metodo}", **kw)
+    except requests.exceptions.ReadTimeout:
+        # el mensaje ya había salido hacia Telegram; repetirlo podría duplicar la noticia
+        log(f"  {metodo}: Telegram no ha contestado a tiempo, lo doy por enviado")
+        return True
+    except requests.RequestException as exc:
+        log(f"  {metodo}: error de red {type(exc).__name__}")
+        return False
+    try:
+        data = r.json()
+    except ValueError:
+        data = {}
+    if r.status_code == 200 and data.get("ok"):
+        return True
+    log(f"  ERROR {metodo} {r.status_code} {data.get('description') or r.text[:200]}")
+    return False
+
+
+def send_telegram(text, photo=None, link=None, gif=None):
+    if link and link[0] and not (gif or photo):
         # foto de la propia noticia vía previsualización del enlace, con la fuente al pie
         url, name = link
         body = to_telegram_html(text) + f'\n\n🔗 <a href="{html.escape(url, quote=True)}">Fuente {html.escape(name)}</a>'
-        r = requests.post(f"{base}/sendMessage", timeout=20, json={
-            "chat_id": TG_CHAT, "text": body, "parse_mode": "HTML",
-            "link_preview_options": {"url": url, "prefer_large_media": True, "show_above_text": True}})
-        if r.status_code == 200 and r.json().get("ok"):
+        if _telegram("sendMessage", timeout=20, json={
+                "chat_id": TG_CHAT, "text": body, "parse_mode": "HTML",
+                "link_preview_options": {"url": url, "prefer_large_media": True, "show_above_text": True}}):
             return True
-        log(f"  el enlace con vista previa falló ({r.status_code}), publico sin él")
-    # el pie de foto de Telegram admite 1024 caracteres; si no cabe, va como texto
-    if photo and len(text.replace("**", "")) <= 1000:
-        r = requests.post(f"{base}/sendPhoto", timeout=60,
-                          data={"chat_id": TG_CHAT, "caption": to_telegram_html(text), "parse_mode": "HTML"},
-                          files={"photo": ("foto.jpg", photo)})
-        if r.status_code == 200 and r.json().get("ok"):
+    if gif or photo:
+        # el texto va arriba y el GIF debajo, en el mismo mensaje
+        datos = {"chat_id": TG_CHAT, "caption": to_telegram_html(acorta(text)), "parse_mode": "HTML",
+                 "show_caption_above_media": "true"}
+        if gif and _telegram("sendAnimation", timeout=(15, 90), files={"animation": ("az-news.mp4", gif, "video/mp4")},
+                             data={**datos, "width": 1080, "height": 1080, "duration": 8}):
             return True
-        log(f"  la foto no se pudo enviar ({r.status_code}), publico solo el texto")
-    r = requests.post(
-        f"{base}/sendMessage",
-        json={"chat_id": TG_CHAT, "text": to_telegram_html(text), "parse_mode": "HTML",
-              "disable_web_page_preview": True},
-        timeout=20,
-    )
-    ok = r.status_code == 200 and r.json().get("ok")
-    if not ok:
-        try:
-            desc = r.json().get("description")
-        except Exception:
-            desc = r.text[:200]
-        log(f"  ERROR Telegram {r.status_code} {desc}")
-    return ok
+        if photo and _telegram("sendPhoto", timeout=(15, 60), data=datos, files={"photo": ("az-news.png", photo)}):
+            return True
+        log("  no se ha podido enviar con imagen, publico solo el texto")
+    return _telegram("sendMessage", timeout=20, json={
+        "chat_id": TG_CHAT, "text": to_telegram_html(text), "parse_mode": "HTML", "disable_web_page_preview": True})
 
 
 # ---------------------------------------------------------------- principal
@@ -596,6 +620,8 @@ def build_message(cands, st, min_score, max_posts, now_es, cartera_min=None):
     for i, c in enumerate(cands):
         mins = int((time.time() - c["ts"]) / 60)
         star = (" · ★ CARTERA " + " ".join("$" + t for t in c["cartera"])) if c.get("cartera") else ""
+        if c.get("radar"):
+            star += f" · ◎ EN {len(c['radar'])} CANALES"
         block = f"\n[{i}] {c['source']} · hace {mins} min{star}\nTitular {c['title']}"
         if c["summary"] and c["summary"] not in c["title"]:
             block += f"\nResumen {c['summary']}"
@@ -626,7 +652,13 @@ def main():
         items += its
 
     mult = 2 if MODE == "test" else 1
+    # si GitHub se ha saltado pasadas, la ventana se alarga para cubrir el hueco y no perder noticias
+    hueco = now - st["ultima_valoracion"] if st["ultima_valoracion"] else 0
     max_age = CFG["max_age_minutes"] * 60 * mult
+    max_age = max(max_age, min(hueco + 1200, CFG.get("max_hueco_minutes", 480) * 60))
+    al_dia = hueco > CFG.get("ponerse_al_dia_desde", 180) * 60
+    if al_dia:
+        log(f"  última valoración hace {int(hueco / 60)} min, miro las noticias de los últimos {int(max_age / 60)} min")
     # las pequeñas tardan más en salir en Google News, así que sus noticias se aceptan con más antigüedad
     max_age_cartera = max(max_age, int(CARTERA.get("max_age_minutes", 0)) * 60 * mult)
     cands, keys = [], set()
@@ -640,9 +672,28 @@ def main():
             continue
         keys.add(it["key"])
         cands.append(it)
-    # las de la cartera nunca se quedan fuera por el tope de candidatas
+    # radar: otros canales solo avisan de qué buscar, su texto no llega al modelo
+    if RADAR.get("canales"):
+        with ThreadPoolExecutor(5) as ex:
+            leidos = list(ex.map(lambda c: radar.leer_canal(c, UA), RADAR["canales"]))
+        avisos = []
+        for canal, avs, status in leidos:
+            log(f"  radar {canal}: {status} ({len(avs)})")
+            avisos += [a for a in avs if now - a["ts"] <= max_age and "tg:" + a["id"] not in st["seen"]]
+        nuevas, ok, sin = radar.confirmar(avisos, cands, RADAR, fetch_feed, same_story, STOP)
+        for it in nuevas:
+            if now - it["ts"] > max(max_age, RADAR.get("buscar_horas", 12) * 3600) or it["key"] in st["seen"]:
+                continue
+            it["cartera"] = holdings_in(it["title"] + " " + it["summary"])
+            cands.append(it)
+        log(f"  radar: {len(avisos)} avisos, {ok} confirmados en medios")
+        for a in sin:
+            log(f"    sin confirmar, descartado · {a['canal']} · {a['title'][:80]}")
+    else:
+        avisos = []
+    # las de la cartera y las del radar nunca se quedan fuera por el tope de candidatas
     mine = [c for c in cands if c["cartera"]]
-    rest = [c for c in cands if not c["cartera"]]
+    rest = sorted((c for c in cands if not c["cartera"]), key=lambda x: (-len(x.get("radar", [])), -x["ts"]))
     cands = mine[: CFG["max_candidates"]]
     cands += rest[: max(0, CFG["max_candidates"] - len(cands))]
     cands.sort(key=lambda x: -x["ts"])
@@ -661,6 +712,8 @@ def main():
     cartera_min = min(cartera_min, min_score)
     cap = CFG.get("daily_post_cap", 0)   # 0 = sin tope diario
     max_posts = min(CFG["max_posts_per_run"], cap - posted_today) if cap else CFG["max_posts_per_run"]
+    if al_dia and MODE == "normal" and not cap:
+        max_posts = max(max_posts, CFG.get("ponerse_al_dia_posts", 3))
     if MODE == "test":
         min_score, max_posts = CFG["test_min_score"], 1
         cartera_min = min(cartera_min, min_score)
@@ -668,6 +721,9 @@ def main():
     def mark_seen():
         for c in cands:
             st["seen"][c["key"]] = now
+        for a in avisos:
+            st["seen"]["tg:" + a["id"]] = now
+        st["ultima_valoracion"] = now
 
     if max_posts <= 0:
         log("  tope diario de publicaciones alcanzado")
@@ -736,7 +792,7 @@ def main():
         if MODE == "normal" and not gap_ok and not priority:
             log(f"  [{score}] se queda fuera para no saturar (última publicación hace {int((now - last_post) / 60)} min)")
             continue
-        if MODE == "normal" and published >= 1 and not priority:
+        if MODE == "normal" and published >= 1 and not priority and not al_dia:
             continue  # en una misma pasada solo se suma una segunda si es de última hora o de la cartera
         text = lint(p["text"], p.get("category", ""))
         if not text:
@@ -760,14 +816,24 @@ def main():
         sent_now.append(cand)
         log(f"\n--- [{p.get('score')}] ---\n{text}\n")
         link = source_link(p, cands) if CFG.get("source_link", False) else (None, None)
-        photo = None
-        if not link[0] and CFG.get("stock_photo_fallback"):
+        photo = gif = None
+        if CFG.get("tarjeta", False):
+            gif, photo = tarjeta.crea(p.get("tarjeta"), text, p.get("category", ""), now_es, log)
+            if not CFG.get("tarjeta_animada", True):
+                gif = None
+        if not photo and not link[0] and CFG.get("stock_photo_fallback"):
             photo = find_photo(st, p.get("imagen", ""), p.get("category", "")) if CFG.get("images") else None
         if MODE == "dry":
-            log(f"  fuente {link[1]} {link[0]} · foto de banco {'sí' if photo else 'no'}")
+            log(f"  fuente {link[1]} {link[0]} · GIF {len(gif) // 1024 if gif else 0} KB · imagen {'sí' if photo else 'no'}")
+            log(f"  tarjeta {json.dumps(p.get('tarjeta'), ensure_ascii=False)}")
+            os.makedirs(PRUEBA_DIR, exist_ok=True)
+            for ext, contenido in (("mp4", gif), ("png", photo), ("txt", text.encode())):
+                if contenido:
+                    with open(os.path.join(PRUEBA_DIR, f"noticia_{published + 1}.{ext}"), "wb") as fh:
+                        fh.write(contenido)
             published += 1
             continue
-        if send_telegram(text, photo, link):
+        if send_telegram(text, photo, link, gif):
             published += 1
             entry = {"d": today, "t": int(time.time()), "c": p.get("category", "?"),
                      "tema": p.get("tema", ""), "title": text.split("\n")[0].strip("*")}

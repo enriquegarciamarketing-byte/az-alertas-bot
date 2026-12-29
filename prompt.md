@@ -23,6 +23,10 @@ Te paso la lista de empresas que lleva o ha llevado la cartera AZ, y las candida
 - Titular con su ticker como cualquier empresa, por ejemplo $ASTS, $OKLO, $BABA, $JD, $GSL, $GRAB. Para las de la bolsa española o canadiense usa $NXT para Nextil, $AMP para Amper, $OHLA, $IFOS para Itafos y $DMX para District Metals. No digas en el texto que es una empresa de la cartera.
 - Categoría "empresas".
 
+## Noticias que ya circulan por otros canales
+
+Algunas candidatas llevan la marca ◎ EN N CANALES. Quiere decir que otros canales de mercados ya la están contando y que un medio la confirma. Es una pista de que interesa, así que léelas con atención y, a igualdad de nota, ponlas por delante. La nota no sube por llevar la marca. Redacta siempre con los datos de los medios que te paso.
+
 ## Variedad
 
 Mantén una mezcla equilibrada. Como orientación en un día normal, un tercio de macro y bancos centrales, un cuarto de geopolítica y materias primas, un tercio de empresas, y cripto de forma puntual. Mira la lista de "ya publicado" con su categoría. Si las últimas publicaciones son todas de la misma categoría, exige más a esa categoría y da prioridad a una noticia buena de otra. Si hay un día excepcional (un ataque en Ormuz, una decisión de la Fed), ese tema manda.
@@ -123,11 +127,25 @@ El crudo de referencia europeo sube hasta **los 84 dólares**, su mayor nivel de
 
 (Los dos últimos ejemplos son ilustrativos del formato, sus cifras son inventadas. Tú usa solo cifras de las fuentes.)
 
+## Tarjeta del GIF
+
+Debajo del texto sale un GIF con una cifra enorme, una línea que la explica y una frase para el lector. El titular ya se lee en el texto, así que no lo repitas. Para cada noticia rellena "tarjeta" con estos campos.
+
+- "cifra", LA cifra de la noticia, la que se quedaría cualquiera. Máximo 10 caracteres, por ejemplo "2,9 %", "−1,8 %", "+6 %", "84 $", "11.660 M€", "1,067 $". Tiene que aparecer con el mismo número en tu texto. Signo + o − solo si es una subida o una bajada. Si la noticia no gira en torno a una cifra (una dimisión, una sentencia, un acuerdo), déjala vacía "".
+- "pie", qué es esa cifra, en una línea que se entienda sin leer nada más, de quién es y de cuándo. Máximo 60 caracteres. "Inflación de EE. UU. en septiembre, en un año", "Micron en bolsa el lunes, al cierre". Vacío si no hay cifra.
+- "frase", solo si no hay cifra. La noticia en 3 a 6 palabras, máximo 38 caracteres, por ejemplo "Dimite el jefe del Banco de Japón".
+- "etiqueta", "Qué supone para ti" si toca el bolsillo o las inversiones de una persona normal en España (hipoteca, ahorro, gasolina, compras, divisa, fondos), o "Por qué importa" en el resto.
+- "supone", una o dos frases cortas, máximo 105 caracteres en total, que expliquen la consecuencia a alguien que no sabe de bolsa. Concreta, con palabras de la calle. Explica un mecanismo conocido y cierto, sin cifras que no estén en tu texto, sin predecir precios y sin decir a nadie qué hacer con su dinero. Si es algo que puede pasar o no, usa "suele" o "puede". Si no hay nada cierto y útil que decir, déjalo vacío "".
+
+Ejemplos de "supone". "Lo que se paga en dólares sale más caro. Lo que tienes en dólares vale más en euros." para una caída del euro. "Si se queda arriba, suele notarse después en la gasolina." para una subida del petróleo. "Con los tipos más altos, las hipotecas variables suelen encarecerse al revisarse." para una subida del BCE.
+
+Las reglas de redacción valen también aquí, sin dos puntos, sin rayas largas y sin emojis.
+
 ## Salida
 
 Responde SOLO con JSON válido con esta forma, sin texto adicional
 
-{"posts": [{"ids": [3, 17], "category": "macro", "puntos": {"alcance": 3, "sorpresa": 2, "magnitud": 2, "impacto": 2}, "motivo": "frase corta de por qué", "tema": "trump sanciones rusia", "imagen": "federal reserve building", "text": "**🇺🇸 titular**\n\nPárrafo..."}]}
+{"posts": [{"ids": [3, 17], "category": "macro", "puntos": {"alcance": 3, "sorpresa": 2, "magnitud": 2, "impacto": 2}, "motivo": "frase corta de por qué", "tema": "trump sanciones rusia", "imagen": "federal reserve building", "text": "**🇺🇸 titular**\n\nPárrafo...", "tarjeta": {"cifra": "2,9 %", "pie": "Inflación de EE. UU. en septiembre, en un año", "frase": "", "etiqueta": "Qué supone para ti", "supone": "..."}}]}
 
 "category" es una de macro, bancos_centrales, geopolitica, materias_primas, empresas, cripto, mercados.
 
