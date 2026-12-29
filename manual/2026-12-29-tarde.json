@@ -1,0 +1,38 @@
+[
+ {
+  "category": "empresas",
+  "tema": "google gemini robo codigo",
+  "text": "**$GOOGL confirma que un hacker robó código de dos de sus modelos de IA Gemini**\n\nEl intruso copió código de **Gemini 4 Hydrogen y Gemini 4 Carbon** los días 24 y 25 de diciembre, aprovechando un fallo ligado a la credencial de un empleado en un entorno de pruebas en la nube. La compañía no ve señales de acceso a datos de clientes, usuarios ni de entrenamiento y ya trabaja con las autoridades. Es uno de los primeros robos de tecnología de IA que reconoce un gigante de Silicon Valley 🔐",
+  "tarjeta": {
+   "cifra": "",
+   "pie": "",
+   "frase": "Roban código de Gemini a Google",
+   "etiqueta": "Por qué importa",
+   "supone": "Google no ve datos de usuarios afectados. Lo que se han llevado es parte de su tecnología."
+  }
+ },
+ {
+  "category": "macro",
+  "tema": "vivienda precios fhfa octubre",
+  "text": "**🇺🇸 El precio de la vivienda en EE. UU. cae un 0,6% en octubre, su mayor bajada mensual desde 2011**\n\nEl mercado esperaba una subida del 0,1%, según el índice de la agencia federal FHFA. En un año los precios suben un **1,5%**, el ritmo más débil desde principios de 2012. Seis de las nueve regiones del país registraron caídas, con Texas y sus estados vecinos a la cabeza con un 2,2% 🏠",
+  "tarjeta": {
+   "cifra": "−0,6 %",
+   "pie": "Precio de la vivienda en EE. UU. en octubre, frente a septiembre",
+   "frase": "",
+   "etiqueta": "Por qué importa",
+   "supone": "Con las hipotecas caras hay menos compradores. Es un dato de Estados Unidos, no de España."
+  }
+ },
+ {
+  "category": "empresas",
+  "tema": "spacex lunarlink satelites luna",
+  "text": "**$SPCX pide permiso para montar una red de 605 satélites para la Luna**\n\nSpaceX ha solicitado autorización a la FCC, el regulador de telecomunicaciones de EE. UU., para lanzar Lunarlink, una especie de Starlink lunar. De los **605 satélites**, 288 orbitarían la Luna para dar conexión en su superficie y otros 317 cubrirían los viajes entre la Tierra y la Luna. La acción subía **más de un 2%** este martes 🌕",
+  "tarjeta": {
+   "cifra": "605",
+   "pie": "Satélites que SpaceX quiere lanzar para conectar la Luna",
+   "frase": "",
+   "etiqueta": "Por qué importa",
+   "supone": "Es solo una solicitud. No se conocen el coste ni la fecha, y el regulador tiene que aprobarla."
+  }
+ }
+]
