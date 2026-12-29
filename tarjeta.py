@@ -67,6 +67,11 @@ def prepara(datos, texto, log=lambda *a: None):
     if grande and not cuadra(grande):
         log(f"  imagen, la cifra {grande} no sale en el texto, no se usa")
         grande = ""
+    for marca, palabra in (("€", r"€|\beuros?\b"), ("$", r"\$\s?\d|\d\s?\$|\bd[óo]lar"), ("%", r"%|por ciento"),
+                           ("M", r"\bmill[óo]n|\bM[€$]")):
+        if marca in grande and not re.search(palabra, plano, re.I if marca != "M" else 0):
+            log(f"  imagen, la unidad de {grande} no es la del texto, no se usa")
+            grande = ""
     if grande[:1] in "-−+" and grande:
         frases = re.split(r"(?<=[.!?])\s+|\n+", plano)
         cerca = " ".join(f for f in frases if numeros(grande) & numeros(f))

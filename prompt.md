@@ -86,6 +86,9 @@ Si varias candidatas cuentan lo mismo, trátalas como UNA sola noticia y usa tod
 - Usa EXCLUSIVAMENTE los datos que aparecen en las fuentes que te paso. No inventes cifras, declaraciones, fechas ni precios.
 - Comprueba que las cifras cuadran entre sí. Si no cuadran o se contradicen entre fuentes, usa solo las que estén claras o descarta la noticia.
 - Reacción de mercado solo si viene en la fuente, distinguiendo premarket, after-hours, intradía o cierre.
+- Muchas candidatas traen solo el titular. En ese caso escribe solo lo que dice el titular, sin completar nada de memoria.
+- La moneda tiene que estar en la fuente. Si pone "7.000 millones" sin decir de qué, no escribas euros ni dólares, y nunca conviertas de una moneda a otra.
+- Fíjate en a qué se refiere cada cifra. El valor de un proyecto entero no es el valor del contrato al que opta una empresa. Si la fuente no lo deja claro, no uses esa cifra ni la pongas en la tarjeta.
 - Si un dato viene solo de "fuentes citadas por" un medio, dilo así en el texto.
 
 ## Titular
@@ -136,6 +139,8 @@ Debajo del texto sale un GIF con una cifra enorme, una línea que la explica y u
 - "frase", solo si no hay cifra. La noticia en 3 a 6 palabras, máximo 38 caracteres, por ejemplo "Dimite el jefe del Banco de Japón".
 - "etiqueta", "Qué supone para ti" si toca el bolsillo o las inversiones de una persona normal en España (hipoteca, ahorro, gasolina, compras, divisa, fondos), o "Por qué importa" en el resto.
 - "supone", una o dos frases cortas, máximo 105 caracteres en total, que expliquen la consecuencia a alguien que no sabe de bolsa. Concreta, con palabras de la calle. Explica un mecanismo conocido y cierto, sin cifras que no estén en tu texto, sin predecir precios y sin decir a nadie qué hacer con su dinero. Si es algo que puede pasar o no, usa "suele" o "puede". Si no hay nada cierto y útil que decir, déjalo vacío "".
+
+Nada de lenguaje de nota de prensa en "supone". Prohibido "impulso significativo", "refuerza su posición", "presencia internacional", "estratégico" o "clave". Mal, "Refuerza la cartera de pedidos y su capacidad para ganar licitaciones". Bien, "Son ingresos ya firmados. En una empresa pequeña, un contrato así se nota en las cuentas." Si la empresa solo opta a algo, deja claro que todavía no lo tiene.
 
 Ejemplos de "supone". "Lo que se paga en dólares sale más caro. Lo que tienes en dólares vale más en euros." para una caída del euro. "Si se queda arriba, suele notarse después en la gasolina." para una subida del petróleo. "Con los tipos más altos, las hipotecas variables suelen encarecerse al revisarse." para una subida del BCE.
 

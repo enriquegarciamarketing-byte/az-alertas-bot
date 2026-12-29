@@ -297,6 +297,10 @@ def call_gemini(st, user_msg, system=None, max_tokens=8192, timeout=150):
                 log(f"  {model}: límite por minuto, espero 40 s")
                 time.sleep(40)
                 continue
+            if r.status_code in (500, 503) and attempt == 0:
+                log(f"  {model}: saturado ({r.status_code}), espero 25 s y lo intento otra vez")
+                time.sleep(25)
+                continue
             if r.status_code in (400, 404) and ("not found" in msg.lower() or "not supported" in msg.lower()):
                 log(f"  {model}: modelo no disponible, paso al siguiente")
                 exhausted.append(model)
@@ -542,6 +546,30 @@ def source_link(post, cands):
     return None, None
 
 
+MONEDAS = {"euros": (r"€|\beuros?\b", r"€|\beur\b|\beuros?\b"),
+           "dólares": (r"\bd[óo]lar|\$\s?\d|\d\s?\$|M\$", r"\$\s?\d|\d\s?\$|\busd\b|\bd[óo]lar|\bdollar|US\$|M\$"),
+           "libras": (r"£|\blibras?\b", r"£|\bgbp\b|\blibras?\b|\bpounds?\b|\bsterling\b|\d+p\b"),
+           "yenes": (r"¥|\byenes\b", r"¥|\bjpy\b|\byen"),
+           "yuanes": (r"\byuanes\b", r"\byuan|\brmb\b|\bcny\b|\brenminbi\b")}
+
+
+def moneda_inventada(text, post, cands):
+    """Moneda que sale en el texto pero no en las fuentes de la noticia, o None. Con solo un titular
+    delante, el modelo a veces completa '7.000 millones' con la moneda que le parece."""
+    fuentes = []
+    for i in post.get("ids") or []:
+        try:
+            c = cands[int(i)]
+        except (ValueError, IndexError, TypeError):
+            continue
+        fuentes += [c.get("title", ""), c.get("summary", ""), c.get("text", "")]
+    fuente = " ".join(fuentes)
+    for nombre, (en_texto, en_fuente) in MONEDAS.items():
+        if re.search(en_texto, text, re.I) and not re.search(en_fuente, fuente, re.I):
+            return nombre
+    return None
+
+
 def acorta(text, tope=1000):
     """Telegram admite 1024 caracteres cuando el mensaje lleva GIF. Si se pasa, quita las últimas frases."""
     title, _, body = text.partition("\n\n")
@@ -694,7 +722,9 @@ def main():
     # las de la cartera y las del radar nunca se quedan fuera por el tope de candidatas
     mine = [c for c in cands if c["cartera"]]
     rest = sorted((c for c in cands if not c["cartera"]), key=lambda x: (-len(x.get("radar", [])), -x["ts"]))
-    cands = mine[: CFG["max_candidates"]]
+    # con tope para la cartera, que en ventanas largas no eche a la actualidad general
+    mine = sorted(mine, key=lambda x: -x["ts"])[: CARTERA.get("max_candidatas", 20)]
+    cands = list(mine)
     cands += rest[: max(0, CFG["max_candidates"] - len(cands))]
     cands.sort(key=lambda x: -x["ts"])
     log(f"  candidatas nuevas {len(cands)} (de la cartera {len(mine)})")
@@ -797,6 +827,10 @@ def main():
         text = lint(p["text"], p.get("category", ""))
         if not text:
             log("  descartada por formato")
+            continue
+        inventada = moneda_inventada(text, p, cands)
+        if inventada:
+            log(f"  descartada, habla de {inventada} y sus fuentes no · {text.split(chr(10))[0][:80]}")
             continue
         cand = {"title": text.split("\n")[0], "tema": p.get("tema", "")}
         old, why = already_told(st, cand, CFG.get("no_repeat_hours", 36))
