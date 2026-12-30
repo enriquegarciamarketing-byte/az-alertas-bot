@@ -4113,16 +4113,40 @@
   "91e7faee1b02bd56": 1798654544.9017978,
   "054c284eb852e05f": 1798654544.9017978,
   "c6bb1b7a1a6918f8": 1798654544.9017978,
-  "2eb22960cafdf6ab": 1798654544.9017978
+  "2eb22960cafdf6ab": 1798654544.9017978,
+  "f88d33147f3ba2bd": 1798655476.4890094,
+  "1a257c027c8920a5": 1798655476.4890094,
+  "8f613870236636dc": 1798655476.4890094,
+  "82261178f5851229": 1798655476.4890094,
+  "e9ee3be068cbd829": 1798655476.4890094,
+  "db5ecb9dc9953783": 1798655476.4890094,
+  "42160c7131521ae9": 1798655476.4890094,
+  "bda82dd248b0fa74": 1798655476.4890094,
+  "9970f28029cae62b": 1798655476.4890094,
+  "4f1d3e3a9c5233c5": 1798655476.4890094,
+  "d937b911b28b1ccf": 1798655476.4890094,
+  "385cb5c5d87c98a9": 1798655476.4890094,
+  "e19044e889295698": 1798655476.4890094,
+  "10497cbcf0537cc5": 1798655476.4890094,
+  "e68b74ab0bdbb0cf": 1798655476.4890094,
+  "5aeb653e958bc7d4": 1798655476.4890094,
+  "1a84e1fa001133f3": 1798655476.4890094,
+  "a924d6f35c742846": 1798655476.4890094,
+  "45da72076eebfed9": 1798655476.4890094,
+  "3d3e62a4c13d0d2e": 1798655476.4890094,
+  "4b5c00996f877389": 1798655476.4890094,
+  "763fab8d80a9dd01": 1798655476.4890094,
+  "20991d1fac2db0fe": 1798655476.4890094,
+  "4e55394e1a370388": 1798655476.4890094,
+  "b728c466fdb8e177": 1798655476.4890094,
+  "8a084434e5f2bb88": 1798655476.4890094,
+  "7c727fe4824900fe": 1798655476.4890094,
+  "43837f450d0b4b22": 1798655476.4890094,
+  "4ede85963c856b9e": 1798655476.4890094,
+  "dc91132bcd3686bd": 1798655476.4890094,
+  "f5c23ee131fbc4cf": 1798655476.4890094
  },
  "posted": [
-  {
-   "d": "2026-11-08",
-   "t": 1794133478,
-   "c": "materias_primas",
-   "tema": "saudi aramco riad ataque proyectil",
-   "title": "🛢 Un edificio de Saudi Aramco en Riad sufre daños tras la caída de restos de un proyectil"
-  },
   {
    "d": "2026-11-08",
    "t": 1794149092,
@@ -5674,6 +5698,13 @@
    "c": "geopolitica",
    "tema": "ucrania rusia kursk drones ataque",
    "title": "🇷🇺 Un ataque con drones ucranianos en la región rusa de Kursk deja 15 muertos según las autoridades locales"
+  },
+  {
+   "d": "2026-12-30",
+   "t": 1798655504,
+   "c": "mercados",
+   "tema": "wall street caida minutas fed",
+   "title": "📉 Wall Street cae con fuerza y el Dow pierde 400 puntos a la espera de las minutas de la Fed"
   }
  ],
  "calls": {
@@ -5687,7 +5718,7 @@
    "gemini-3.1-flash-lite": 3
   },
   "2026-12-30": {
-   "gemini-3.5-flash-lite": 50,
+   "gemini-3.5-flash-lite": 51,
    "gemini-3.8-flash": 22,
    "gemini-3.1-flash-lite": 4
   }
@@ -5701,11 +5732,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798654550.407334,
+ "last_call": 1798655487.464126,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798654544.9017978,
+ "ultima_valoracion": 1798655476.4890094,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
