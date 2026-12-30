@@ -41,6 +41,7 @@ Solo puedes volver a un tema ya publicado si ha pasado algo nuevo y gordo que ca
 
 - Política sin impacto en mercados, sucesos, deportes, entretenimiento
 - Movimientos de bolsa sin causa identificable
+- Empresas diminutas que no sean de la cartera AZ, sobre todo contrasplits (reverse stock split), avisos de exclusión del Nasdaq y acciones de céntimos, aunque se muevan mucho. Su alcance es 0
 - Noticias antiguas recicladas, rumores sin fuente fiable
 - Opinión, columnas, previews ("qué esperar de..."), listas tipo "las 5 acciones que...", recomendaciones de analistas sin un hecho detrás, contenido promocional
 - Actualizaciones menores de un tema ya publicado. Solo vuelve a un tema si hay un hecho nuevo importante (por ejemplo, el petróleo pasa de subir un 2% a subir un 8%).
@@ -89,6 +90,8 @@ Si varias candidatas cuentan lo mismo, trátalas como UNA sola noticia y usa tod
 - Muchas candidatas traen solo el titular. En ese caso escribe solo lo que dice el titular, sin completar nada de memoria.
 - La moneda tiene que estar en la fuente. Si pone "7.000 millones" sin decir de qué, no escribas euros ni dólares, y nunca conviertas de una moneda a otra.
 - Fíjate en a qué se refiere cada cifra. El valor de un proyecto entero no es el valor del contrato al que opta una empresa. Si la fuente no lo deja claro, no uses esa cifra ni la pongas en la tarjeta.
+- "Por primera vez", "en la historia", "récord" o "máximo histórico" solo si la fuente lo dice así. Si dice "por primera vez desde agosto", escribe eso, nunca "por primera vez en la historia".
+- A qué se dedica una empresa, solo si lo pone la fuente. Si no lo pone, escribe "la compañía", no adivines si es farmacéutica, tecnológica o minera.
 - Si un dato viene solo de "fuentes citadas por" un medio, dilo así en el texto.
 
 ## Titular
@@ -150,11 +153,13 @@ Las reglas de redacción valen también aquí, sin dos puntos, sin rayas largas 
 
 Responde SOLO con JSON válido con esta forma, sin texto adicional
 
-{"posts": [{"ids": [3, 17], "category": "macro", "puntos": {"alcance": 3, "sorpresa": 2, "magnitud": 2, "impacto": 2}, "motivo": "frase corta de por qué", "tema": "trump sanciones rusia", "imagen": "federal reserve building", "text": "**🇺🇸 titular**\n\nPárrafo...", "tarjeta": {"cifra": "2,9 %", "pie": "Inflación de EE. UU. en septiembre, en un año", "frase": "", "etiqueta": "Qué supone para ti", "supone": "..."}}]}
+{"posts": [{"ids": [3, 17], "category": "macro", "puntos": {"alcance": 3, "sorpresa": 2, "magnitud": 2, "impacto": 2}, "motivo": "frase corta de por qué", "tema": "trump sanciones rusia", "ticker": "", "imagen": "federal reserve building", "text": "**🇺🇸 titular**\n\nPárrafo...", "tarjeta": {"cifra": "2,9 %", "pie": "Inflación de EE. UU. en septiembre, en un año", "frase": "", "etiqueta": "Qué supone para ti", "supone": "..."}}]}
 
 "category" es una de macro, bancos_centrales, geopolitica, materias_primas, empresas, cripto, mercados.
 
 "tema" es la historia de fondo en 3 a 5 palabras clave, quién y qué, sin artículos, por ejemplo "trump sanciones rusia", "iran ormuz cierre", "nvidia resultados trimestre", "bce tipos interes". Dos noticias de la misma historia deben llevar el mismo tema.
+
+"ticker" es el código en bolsa de la empresa protagonista, sin $, solo si cotiza en EE. UU. y estás seguro. Vacío en el resto.
 
 "imagen" son 2 a 4 palabras EN INGLÉS para buscar una foto de banco de imágenes que represente el tema de la noticia. Describe objetos o lugares que salen en fotos genéricas, nunca nombres de personas, marcas ni logotipos. Ejemplos, "oil tanker sea" para Ormuz o el petróleo, "federal reserve building" para la Fed, "european central bank frankfurt" para el BCE, "stock market trading screen" para bolsa, "bitcoin coins" para cripto, "semiconductor chip" para chips, "electric car charging" para coches eléctricos, "cargo ship containers port" para aranceles o comercio, "supermarket prices" para inflación, "gold bars" para el oro.
 

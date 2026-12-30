@@ -28,6 +28,7 @@ import feedparser
 
 import radar
 import tarjeta
+import verifica
 from web import store as web_store
 import requests
 
@@ -402,6 +403,9 @@ def rubric_score(post):
     return total
 
 
+PEGADAS = re.compile(r"\b([Ee]l|[Dd]el|[Ll]os)(metal(?:es)?|oro|petróleo|crudo|dólar|euro|mercado|índice|banco|Brent|Ibex)\b")
+
+
 def lint(text, category=""):
     """Aplica las reglas de redacción que no se pueden dejar al azar. Devuelve texto o None."""
     t = (text or "").strip().replace("\r", "")
@@ -413,6 +417,7 @@ def lint(text, category=""):
     t = re.sub(r"\s*:\s*", ", ", t)                         # sin dos puntos
     t = re.sub(r",\s*,", ",", t)
     t = re.sub(r"[ \t]+", " ", t)
+    t = PEGADAS.sub(r"\1 \2", t)                            # el modelo a veces escribe "Elmetal"
 
     parts = [p.strip() for p in re.split(r"\n\s*\n", t) if p.strip()]
     if len(parts) < 2:
@@ -832,6 +837,19 @@ def main():
         if inventada:
             log(f"  descartada, habla de {inventada} y sus fuentes no · {text.split(chr(10))[0][:80]}")
             continue
+        fuente = verifica.fuente_de(p, cands)
+        antes = text.split("\n")[0][:80]
+        text, avisos = verifica.limpia(text, fuente)
+        for a in avisos:
+            log(f"  repaso con la fuente, {a} · {antes}")
+        if not text:
+            log(f"  descartada, no se sostiene con sus fuentes · {antes}")
+            continue
+        if p.get("category") == "empresas" and not is_mine:
+            diminuta = verifica.empresa_minuscula(text, p, CFG.get("tamano_empresas") or {})
+            if diminuta:
+                log(f"  descartada, empresa demasiado pequeña ({diminuta}) · {antes}")
+                continue
         cand = {"title": text.split("\n")[0], "tema": p.get("tema", "")}
         old, why = already_told(st, cand, CFG.get("no_repeat_hours", 36))
         if old and score >= CFG["breaking_score"] and why != "mismo tema":
@@ -852,7 +870,7 @@ def main():
         link = source_link(p, cands) if CFG.get("source_link", False) else (None, None)
         photo = gif = None
         if CFG.get("tarjeta", False):
-            gif, photo = tarjeta.crea(p.get("tarjeta"), text, p.get("category", ""), now_es, log)
+            gif, photo = tarjeta.crea(verifica.limpia_tarjeta(p.get("tarjeta"), fuente), text, p.get("category", ""), now_es, log)
             if not CFG.get("tarjeta_animada", True):
                 gif = None
         if not photo and not link[0] and CFG.get("stock_photo_fallback"):
