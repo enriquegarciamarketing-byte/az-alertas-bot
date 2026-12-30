@@ -3940,16 +3940,45 @@
   "b74f08150dc157e2": 1798650935.1360862,
   "3d8b3e1960ef0dc5": 1798650935.1360862,
   "f2c45ec441bb3a76": 1798650935.1360862,
-  "42f591f2745b309a": 1798650935.1360862
+  "42f591f2745b309a": 1798650935.1360862,
+  "f56028731868e385": 1798651860.5697548,
+  "f89c374390440985": 1798651860.5697548,
+  "5ebf4e32adc8d118": 1798651860.5697548,
+  "f86c292268964609": 1798651860.5697548,
+  "5808d74af4f14d48": 1798651860.5697548,
+  "7ef86738e6653175": 1798651860.5697548,
+  "cbafc6b52e1eaec1": 1798651860.5697548,
+  "2d95d0b548bfc5b6": 1798651860.5697548,
+  "9ca2dddeef0c4aaf": 1798651860.5697548,
+  "2a606528098100d4": 1798651860.5697548,
+  "f9652e78b780d774": 1798651860.5697548,
+  "013900bf57029f40": 1798651860.5697548,
+  "cdaa90bd5fb6f7d0": 1798651860.5697548,
+  "0c3d49248e7ad873": 1798651860.5697548,
+  "6791825f2ff9bf92": 1798651860.5697548,
+  "2dd4fdbe2049fa5e": 1798651860.5697548,
+  "3755d4d21cc0665a": 1798651860.5697548,
+  "064d818333252748": 1798651860.5697548,
+  "30dd7ee6c24fa41a": 1798651860.5697548,
+  "a292c10b1393cd1a": 1798651860.5697548,
+  "6dc1f560f926e63b": 1798651860.5697548,
+  "a109d05eac60da33": 1798651860.5697548,
+  "4eb76d1267f01690": 1798651860.5697548,
+  "ff0d482e38fb341b": 1798651860.5697548,
+  "84066701b8f2aaf3": 1798651860.5697548,
+  "f7f6675bc68a3c69": 1798651860.5697548,
+  "cddb0a560de6a907": 1798651860.5697548,
+  "f7ec0eeb4b0a269f": 1798651860.5697548,
+  "388b1006a5bc98a4": 1798651860.5697548,
+  "1f0e8f6e154c815c": 1798651860.5697548,
+  "50fff512fa5004d8": 1798651860.5697548,
+  "6a74c87aa3c53579": 1798651860.5697548,
+  "db71c61d302ea8cd": 1798651860.5697548,
+  "cd63195218c57f8f": 1798651860.5697548,
+  "62fe223c0ac1348c": 1798651860.5697548,
+  "05dcdfaf1d7854fa": 1798651860.5697548
  },
  "posted": [
-  {
-   "d": "2026-11-07",
-   "t": 1794082902,
-   "c": "geopolitica",
-   "tema": "israel gobierno gadi eisenkot",
-   "title": "🇮🇱 Gadi Eisenkot recibe el encargo de formar gobierno en Israel tras las elecciones"
-  },
   {
    "d": "2026-11-07",
    "t": 1794088898,
@@ -5495,6 +5524,16 @@
    "c": "empresas",
    "tema": "snap acuerdo fiscales menores snapchat",
    "title": "Snap acepta pagar hasta 500 millones de dólares para cerrar una demanda por el uso de Snapchat en menores"
+  },
+  {
+   "d": "2026-12-30",
+   "t": 1798651871,
+   "c": "empresas",
+   "tema": "china subsidios alibaba meituan multas",
+   "title": "$BABA multada por Pekín en un plan para frenar la guerra de subsidios en el reparto",
+   "cartera": [
+    "BABA"
+   ]
   }
  ],
  "calls": {
@@ -5508,7 +5547,7 @@
    "gemini-3.1-flash-lite": 3
   },
   "2026-12-30": {
-   "gemini-3.5-flash-lite": 46,
+   "gemini-3.5-flash-lite": 47,
    "gemini-3.8-flash": 22,
    "gemini-3.1-flash-lite": 4
   }
@@ -5522,11 +5561,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798650947.9574928,
+ "last_call": 1798651866.00984,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798650935.1360862,
+ "ultima_valoracion": 1798651860.5697548,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
