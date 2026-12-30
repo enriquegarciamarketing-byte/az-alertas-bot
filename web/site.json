@@ -1,6 +1,6 @@
 {
   "name": "AZ News",
-  "tagline": "Bolsa, inversión y finanzas en 30 segundos",
+  "tagline": "Noticias de bolsa y economía al momento, en español",
   "base_url": "https://enriquegarciamarketing-byte.github.io/az-alertas-bot",
   "custom_domain": "",
   "telegram_url": "https://t.me/AZ_Inversion",
@@ -12,6 +12,6 @@
   "adsense_slot_article": "",
   "adsense_slot_list": "",
   "google_site_verification": "",
-  "latest_on_home": 12,
-  "latest_on_list": 60
+  "linkedin_url": "https://www.linkedin.com/company/136054147/",
+  "diccionario_fecha": "2026-12-30"
 }

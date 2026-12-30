@@ -1,0 +1,10 @@
+{
+ "_nota": "Correcciones de noticias ya publicadas, por id de web/data/noticias.json. ocultar=true la quita de la web. cambia sustituye textos en titular y cuerpo.",
+ "00a99158c1": {"ocultar": true},
+ "8004e2b94b": {"cambia": [["El Dow Jones supera los 50.000 puntos por primera vez en la historia en pleno rally de fin de año", "El Dow Jones recupera los 50.000 puntos en pleno rally de fin de año"]]},
+ "68917477c8": {"cambia": [["Nvidia server suppliers halt Southeast Asia shipments over US curbs", "Dos proveedores de servidores de Nvidia frenan sus envíos al sudeste asiático por los controles de EE. UU."]]},
+ "4aa22748d2": {"cambia": [["South Korea bloquea", "Corea del Sur bloquea"]]},
+ "62f56b965f": {"cambia": [["Elmetal", "El metal"]]},
+ "d18e2076e9": {"cambia": [["Elmetal", "El metal"]]},
+ "90df1bbab1": {"cambia": [["Elmetal", "El metal"]]}
+}

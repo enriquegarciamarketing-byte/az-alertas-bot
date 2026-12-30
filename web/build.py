@@ -7,23 +7,32 @@ Fuentes
 
 Salida
   _site/ (o WEB_OUT), que el workflow web.yml despliega en GitHub Pages:
-         portada, última hora, noticias, brief diario, glosario (el concepto del día), categorías,
-         legales, sitemap.xml, feed.xml, robots.txt, ads.txt
+         portada, última hora, una página por día, por empresa y por tema con las noticias completas,
+         diccionario de la A a la Z, calculadoras, resúmenes, legales, sitemap.xml, feed.xml, robots.txt, ads.txt
+
+Qué se indexa en Google (y por qué)
+  Las flash tienen unas 60 palabras. Cientos de páginas tan cortas son justo lo que Google llama contenido
+  a escala, así que cada flash tiene su página para compartir pero va con noindex. Lo que se indexa es lo que
+  junta valor: días y empresas con suficiente texto, diccionario, calculadoras, temas y resúmenes.
 
 Solo reescribe los ficheros que cambian, así un build sin novedades no genera commit.
 Uso: python web/build.py
 """
 import datetime as dt
+import hashlib
 import html
 import json
 import os
 import re
 import unicodedata
+from email.utils import format_datetime
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
 from PIL import Image
+
+from diccionario import DICCIONARIO
 
 WEB = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(WEB)
@@ -55,6 +64,19 @@ CAT_INTRO = {
     "mercados": "Índices, bolsas y movimientos fuertes del mercado.",
 }
 
+MIN_PALABRAS = 220        # por debajo, la página existe pero no se manda a Google
+MIN_EMPRESA = 4           # noticias que necesita una empresa para tener página
+
+
+def _json(name):
+    with open(os.path.join(WEB, name), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+LETRAS, LOGO = _json("letras.json"), _json("logo.json")
+EMPRESAS = {k: v for k, v in _json("empresas.json").items() if not k.startswith("_")}
+CORRECCIONES = _json("correcciones.json")
+
 written = set()
 
 
@@ -65,12 +87,17 @@ def u(path=""):
     return f"{BASE_PATH}/{path.lstrip('/')}"
 
 
+def nb(t):
+    """Que el número no se separe de su símbolo al cambiar de línea."""
+    return re.sub(r"(?<=\d) (?=[%€$])", "\u00a0", t or "")
+
+
 def absu(path=""):
     return f"{BASE_URL}/{path.lstrip('/')}"
 
 
 def esc(t):
-    return html.escape(t or "", quote=True)
+    return html.escape(nb(t), quote=True)
 
 
 def slugify(t, maxlen=70):
@@ -237,6 +264,23 @@ def paragraphs(fragment_html):
 
 # ----------------------------------------------------------------- datos
 
+def titulo_limpio(t):
+    """'$AMP Amper firma...' -> 'Amper firma...' y '$GOOGL confirma...' -> 'Google confirma...'. Devuelve también los tickers."""
+    tks = re.findall(r"\$([A-Z][A-Z0-9.]{0,9})\b", t)
+    m = re.match(r"\$([A-Z][A-Z0-9.]{0,9})\s+(.+)", t)
+    if m:
+        tk, resto = m.groups()
+        nombre = EMPRESAS.get(tk, {}).get("nombre")
+        if not re.match(r"[a-záéíóúñ]", resto):
+            t = resto                                  # ya trae el nombre u otro sujeto
+        elif re.match(r"(el|la|los|las|miembros|grandes)\s", resto):
+            t = resto[0].upper() + resto[1:]
+        else:
+            t = f"{nombre or tk} {resto}"
+    t = re.sub(r"\$([A-Z][A-Z0-9.]{0,9})\b", lambda x: EMPRESAS.get(x.group(1), {}).get("nombre") or x.group(1), t)
+    return t, tks
+
+
 def load_news():
     try:
         with open(os.path.join(WEB, "data", "noticias.json"), encoding="utf-8") as fh:
@@ -244,6 +288,15 @@ def load_news():
     except (OSError, ValueError):
         news = []
     used = {}
+    arregladas = []
+    for n in news:
+        c = CORRECCIONES.get(n.get("id")) or {}
+        if c.get("ocultar"):
+            continue
+        for a, b in c.get("cambia", []):
+            n["title"], n["body"] = n["title"].replace(a, b), n["body"].replace(a, b)
+        arregladas.append(n)
+    news = arregladas
     for n in news:
         d = dt.datetime.fromtimestamp(n["ts"], TZ)
         n["dt"] = d
@@ -259,7 +312,10 @@ def load_news():
         body = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", body, flags=re.S)
         n["body_html"] = "".join(f"<p>{tickers(b.strip()).replace(chr(10), '<br>')}</p>"
                                  for b in re.split(r"\n\s*\n", body) if b.strip())
-        n["clean_title"] = no_emoji(n["title"])
+        n["clean_title"], n["tks"] = titulo_limpio(no_emoji(n["title"]))
+        n["words"] = len(plain(n["body_html"]).split())
+        n["emp"] = [t for t, e in EMPRESAS.items() if t in n["tks"]
+                    or any(re.search(r"(?<!\w)" + re.escape(x) + r"(?!\w)", n["clean_title"]) for x in e["nombres"])]
         n["desc"] = cut(plain(n["body_html"]))
     news.sort(key=lambda n: -n["ts"])
     return news
@@ -334,7 +390,7 @@ def glossary_from(briefs):
         for p in b["posts"]:
             if "CONCEPTO" in p["label"].upper() and p["headline"]:
                 name = sentence_case(p["headline"], p["body"])
-                bare = re.sub(r"^(el|la|los|las)\s+", "", name, flags=re.I)
+                bare = re.sub(r"^(guía rápida,\s*)?(¿?qué (es|son)\s+)?((el|la|los|las|una?)\s+)?", "", name, flags=re.I).rstrip("?")
                 slug = slugify(bare, 60)
                 if slug in seen:
                     continue
@@ -348,21 +404,42 @@ def glossary_from(briefs):
 
 # ----------------------------------------------------------------- plantilla
 
+ROJO, TINTA, ORO, ROSA = "#9A1F2E", "#1D1719", "#F0BE50", "#F8D5D8"
 PLANE = ('<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.5 3.5 2.8 10.7c-.9.4-.9 1.6 0 1.9l4.6 '
          '1.6 1.8 5.6c.3.9 1.4 1.1 2 .4l2.6-2.7 4.7 3.5c.7.5 1.7.1 1.9-.8l3-14.6c.2-1.1-.9-2-1.9-1.5Z" '
-         'stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m7.4 14.2 10-7.2" '
-         'stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>')
+         'stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m7.4 14.2 10-7.2" '
+         'stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>')
+_uid = [0]
 
 
-def tg_btn(text="Unirme gratis en Telegram", cls="btn", src="web"):
+def lockup(palabra, c1, c2, etiqueta):
+    """Logotipo AZ + palabra (News o Consulting), trazado."""
+    p = LOGO[palabra]
+    return (f'<svg role="img" aria-label="{esc(etiqueta)}" viewBox="0 0 {p["w"]} 730" width="{round(p["w"] / 730 * 34)}" height="34">'
+            f'<path fill="{c1}" d="{_poly(LOGO["a"])}{_poly(LOGO["z"])}"/><path fill="{c2}" d="{p["d"]}"/></svg>')
+
+
+def _poly(pts):
+    return "M" + "L".join(pts.split()) + "Z"
+
+
+def letra(ch, color):
+    """Letra gigante cortada con la diagonal de la Z."""
+    g = LETRAS[ch]
+    _uid[0] += 1
+    k, W = f"l{_uid[0]}", g["w"]
+    return (f'<svg aria-hidden="true" viewBox="0 0 {W} 300" fill="{color}"><defs><clipPath id="{k}a"><path d="M-99,0L{g["t"]},0L{g["b"]},300L-99,300Z"/></clipPath>'
+            f'<clipPath id="{k}b"><path d="M{g["t"]},0L999,0L999,300L{g["b"]},300Z"/></clipPath></defs>'
+            f'<g clip-path="url(#{k}a)"><path d="{g["d"]}"/></g><g transform="translate(24,0)"><g clip-path="url(#{k}b)"><path d="{g["d"]}"/></g></g></svg>')
+
+
+def tg_btn(text="Unirme en Telegram", cls="btn", src="web"):
     return (f'<a class="{cls}" href="{esc(S["telegram_url"])}" target="_blank" rel="noopener" '
             f'data-cta="{src}">{PLANE}<span>{esc(text)}</span></a>')
 
 
-def cta_box(title="Recibe estas alertas antes que nadie",
-            text="Las noticias que mueven el mercado llegan primero al canal, gratis y sin ruido."):
-    return (f'<aside class="cta"><div><h3>{esc(title)}</h3><p>{esc(text)}</p></div>'
-            f'{tg_btn(src="cta")}</aside>')
+def cta_box(title="Esto sale antes en Telegram", text="Cada noticia llega al canal en cuanto la publicamos. Es gratis y no hay que dar ningún dato.", h="h3"):
+    return f'<aside class="tg"><div><{h}>{esc(title)}</{h}><p>{esc(text)}</p></div>{tg_btn(cls="btn g", src="cta")}</aside>'
 
 
 def ad(slot_key="adsense_slot_article"):
@@ -374,24 +451,41 @@ def ad(slot_key="adsense_slot_article"):
             f'<script>(adsbygoogle=window.adsbygoogle||[]).push({{}});</script></div>')
 
 
-def page(path, title, desc, body, *, nav="", image=None, og_type="website", jsonld=None, noindex=False):
-    full_title = title if title.endswith(S["name"]) else f"{title} | {S['name']}"
+def cat_path(c):
+    return f"categoria/{slugify(c)}/"
+
+
+def emp_path(tk):
+    return f"empresa/{slugify(EMPRESAS[tk]['nombre'])}/"
+
+
+indexables = []     # (ruta, última fecha) de lo que va al sitemap
+
+
+def page(path, title, desc, body, *, nav="", image=None, og_type="website", jsonld=None, noindex=False, lastmod=None,
+         pub=None, marca=True):
+    full_title = title if not marca or title.startswith(S["name"]) else f"{title} | {S['name']}"
     img = absu(image or "assets/og.png")
-    head_extra = []
+    head = []
     if S.get("adsense_client"):
-        head_extra.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='
-                          f'{esc(S["adsense_client"])}" crossorigin="anonymous"></script>')
+        head.append(f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='
+                    f'{esc(S["adsense_client"])}" crossorigin="anonymous"></script>')
     if S.get("google_site_verification"):
-        head_extra.append(f'<meta name="google-site-verification" content="{esc(S["google_site_verification"])}">')
-    if noindex:
-        head_extra.append('<meta name="robots" content="noindex">')
-    for block in (jsonld or []):
-        head_extra.append('<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False) + "</script>")
+        head.append(f'<meta name="google-site-verification" content="{esc(S["google_site_verification"])}">')
+    head.append('<meta name="robots" content="noindex, follow">' if noindex
+                else '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">')
+    if pub:
+        head.append(f'<meta property="article:published_time" content="{pub}">')
+    if jsonld:
+        head.append('<script type="application/ld+json">' + json.dumps(
+            {"@context": "https://schema.org", "@graph": jsonld}, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+    if not noindex:
+        indexables.append((path, lastmod))
 
     def nl(href, label, key):
-        cur = ' aria-current="page"' if nav == key else ""
-        return f'<a href="{u(href)}"{cur}>{label}</a>'
+        return f'<a href="{u(href)}"{" aria-current=page" if nav == key else ""}>{label}</a>'
 
+    li = lambda items: "".join(f'<li><a href="{u(p)}">{esc(t)}</a></li>' for t, p in items)
     doc = f"""<!doctype html>
 <html lang="es">
 <head>
@@ -408,421 +502,536 @@ def page(path, title, desc, body, *, nav="", image=None, og_type="website", json
 <meta property="og:url" content="{absu(path)}">
 <meta property="og:image" content="{img}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F7F7F4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="{u('assets/favicon.png')}" type="image/png">
+<meta name="theme-color" content="{ROJO}">
+<link rel="icon" href="{u('assets/favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="{u('assets/favicon.png')}" type="image/png" sizes="96x96">
 <link rel="apple-touch-icon" href="{u('assets/apple-touch-icon.png')}">
 <link rel="alternate" type="application/rss+xml" title="{esc(S['name'])}" href="{u('feed.xml')}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{u('assets/style.css')}">
-{chr(10).join(head_extra)}
+<link rel="preload" href="{u('assets/fonts/barlow-900.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{u('assets/fonts/barlow-500.woff2')}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{u('assets/style.css')}?v={CSS_V}">
+{chr(10).join(head)}
 </head>
 <body>
-<header class="top"><div class="wrap">
-<a class="brand" href="{u()}"><img class="logo-light" src="{u('assets/logo-red.png')}" alt="" width="38" height="29"><img class="logo-dark" src="{u('assets/logo-white.png')}" alt="" width="38" height="29">{esc(S['name'])}</a>
-<nav class="nav" aria-label="Secciones">{nl('noticias/', 'Última hora', 'noticias')}{nl('brief/', 'Brief diario', 'brief')}{nl('glosario/', 'Glosario', 'glosario')}</nav>
-{tg_btn('Telegram', 'btn btn-sm', 'header')}
+<a class="skip" href="#c">Ir al contenido</a>
+<header class="top"><div class="w">
+<a class="brand" href="{u()}">{lockup('News', ROJO, TINTA, S['name'] + ', portada')}</a>
+<nav class="nav" aria-label="Secciones">{nl('noticias/', 'Última hora', 'noticias')}{nl('empresa/', 'Empresas', 'empresas')}{nl('diccionario/', 'Diccionario', 'diccionario')}{nl('calculadoras/', 'Calculadoras', 'calculadoras')}</nav>
+{tg_btn('Telegram', 'btn s', 'header')}
 </div></header>
-<main>
+<main id="c">
 {body}
 </main>
-<footer class="foot"><div class="wrap">
-<div class="cols"><div><strong style="color:var(--ink)">{esc(S['name'])}</strong> · {esc(S['tagline'])}</div>
-<nav aria-label="Legal"><a href="{u('noticias/')}">Última hora</a><a href="{u('brief/')}">Brief diario</a><a href="{u('glosario/')}">Glosario</a><a href="{u('sobre/')}">Quiénes somos</a><a href="{u('aviso-legal/')}">Aviso legal</a><a href="{u('privacidad/')}">Privacidad y cookies</a></nav></div>
-<p class="disc">Contenido informativo y divulgativo. Nada de lo publicado en {esc(S['name'])} es asesoramiento financiero ni una recomendación de compra o venta de ningún activo. Invertir conlleva riesgo de pérdida.</p>
+<footer class="foot"><div class="w">
+<div class="g"><div>{lockup('Consulting', '#fff', '#fff', 'AZ Consulting')}<p>Invertir, de la A a la Z.<br>{esc(S['name'])} es el canal de noticias de AZ Consulting.</p></div>
+<div><h2>Noticias</h2><ul>{li([('Última hora', 'noticias/'), ('Por empresas', 'empresa/')] + [(CATS[c], cat_path(c)) for c in ('macro', 'bancos_centrales', 'materias_primas')])}</ul></div>
+<div><h2>Aprender</h2><ul>{li([('Diccionario', 'diccionario/'), ('Interés compuesto', 'calculadoras/interes-compuesto/'), ('Cuota de la hipoteca', 'calculadoras/hipoteca/'), ('Comisiones de un fondo', 'calculadoras/comisiones/'), ('Resúmenes', 'brief/')])}</ul></div>
+<div><h2>La web</h2><ul>{li([('Quiénes somos', 'sobre/'), ('Aviso legal', 'aviso-legal/'), ('Privacidad y cookies', 'privacidad/')])}<li><a href="{esc(S['telegram_url'])}" rel="noopener" target="_blank">Canal de Telegram</a></li></ul></div></div>
+<p class="d">Contenido informativo y divulgativo. Nada de lo que publicamos es asesoramiento financiero ni una recomendación de compra o venta. Invertir conlleva riesgo de pérdida. Las noticias se seleccionan y se redactan con ayuda de inteligencia artificial. <a href="{u('sobre/')}"><u>Así trabajamos</u></a>.</p>
 </div></footer>
-<div class="stick">{tg_btn('Alertas de bolsa gratis en Telegram', 'btn btn-lg', 'sticky')}</div>
 </body>
 </html>
 """
-    write(os.path.join(path, "index.html") if not path.endswith(".html") else path, doc)
+    write(os.path.join(path, "index.html") if not path.endswith(".html") else path, nb(doc))
 
 
 def org():
-    return {"@type": "Organization", "name": S["name"], "url": absu(),
-            "logo": {"@type": "ImageObject", "url": absu("assets/apple-touch-icon.png")},
+    return {"@type": "NewsMediaOrganization", "@id": absu("#org"), "name": S["name"], "url": absu(),
+            "logo": {"@type": "ImageObject", "url": absu("assets/apple-touch-icon.png"), "width": 180, "height": 180},
+            "parentOrganization": {"@type": "Organization", "name": "AZ Consulting", "sameAs": [S["linkedin_url"]]},
             "sameAs": [S["telegram_url"]]}
 
 
 def crumbs_ld(items):
-    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+    return {"@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": absu(p)} for i, (n, p) in enumerate(items)]}
 
 
 def crumbs_html(items):
-    parts = [f'<a href="{u(p)}">{esc(n)}</a>' for n, p in items[:-1]]
-    parts.append(f"<span>{esc(items[-1][0])}</span>")
-    return '<nav class="crumbs" aria-label="Migas">' + "<span>›</span>".join(parts) + "</nav>"
+    parts = [f'<a href="{u(p)}">{esc(n)}</a>' for n, p in items[:-1]] + [f"<span>{esc(items[-1][0])}</span>"]
+    return '<nav class="crumbs" aria-label="Estás en">' + '<span aria-hidden="true">/</span>'.join(parts) + "</nav>"
 
 
-def feed_items(news, empty_text):
+def lista(news, fecha=False):
+    """Lista de titulares. Con fecha=True pone el día en vez de la hora."""
     if not news:
-        return f'<p class="empty">{esc(empty_text)}</p>'
-    lis = []
+        return '<p class="note">Todavía no hay noticias aquí.</p>'
+    out = []
     for n in news:
-        lis.append(f'<li><a href="{u(n["path"])}"><time datetime="{n["dt"].isoformat()}">{n["dt"]:%H:%M}</time>'
-                   f'<span><span class="t">{esc(n["title"])}</span><span class="c">{esc(n["cat_label"])} · '
-                   f'{fecha_corta(n["dt"])}</span></span></a></li>')
-    return '<ul class="feed">' + "".join(lis) + "</ul>"
+        d = n["dt"]
+        cuando = f"{d.day} {MES_CORTO[d.month - 1]}" if fecha else f"{d:%H:%M}"
+        out.append(f'<li><a href="{u(n["path"])}"><time datetime="{d.isoformat()}">{cuando}</time>'
+                   f'<span><b>{esc(n["clean_title"])}</b></span></a></li>')
+    return '<ul class="ls">' + "".join(out) + "</ul>"
+
+
+def completa(n, h="h2", dia=False):
+    """La noticia entera dentro de una página de día, empresa o tema."""
+    d = n["dt"]
+    cuando = f"{fecha_corta(d)}, {d:%H:%M}" if dia else f"{d:%H:%M}"
+    return (f'<article class="item" id="n{n["id"]}"><div class="k1"><a class="tag p" href="{u(cat_path(n["category"]))}">{esc(n["cat_label"])}</a>'
+            f'<time datetime="{d.isoformat()}">{cuando}</time></div><{h}><a href="{u(n["path"])}">{esc(n["clean_title"])}</a></{h}>'
+            f'<div class="body">{n["body_html"]}</div></article>')
 
 
 # ----------------------------------------------------------------- páginas
 
 def build_assets():
-    with open(os.path.join(WEB, "static", "style.css"), encoding="utf-8") as fh:
-        write("assets/style.css", fh.read())
-    logo = Image.open(os.path.join(ROOT, "az_logo.png")).convert("RGBA")
-    logo = logo.crop(logo.getbbox())
-    alpha = logo.getchannel("A")
-
-    def tinted(rgb, width):
-        im = Image.new("RGBA", logo.size, rgb + (0,))
-        im.putalpha(alpha)
-        h = round(logo.height * width / logo.width)
-        return im.resize((width, h), Image.LANCZOS)
-
+    st = os.path.join(WEB, "static")
+    for dirpath, _, files in os.walk(st):
+        for f in files:
+            rel = os.path.relpath(os.path.join(dirpath, f), st)
+            with open(os.path.join(dirpath, f), "rb") as fh:
+                write(os.path.join("assets", rel), fh.read())
+    # icono de la marca, cuadrado rojo con el AZ blanco
+    marca = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><path fill="{ROJO}" d="M0 0h1000v1000H0z"/>'
+             f'<path fill="#fff" transform="translate(155 239) scale(.9)" d="{_poly(LOGO["a"])}{_poly(LOGO["z"])}"/></svg>')
+    write("assets/favicon.svg", marca)
     import io
-
-    def png_bytes(im):
+    from PIL import ImageDraw
+    for name, size in (("favicon.png", 96), ("apple-touch-icon.png", 180), ("icon-512.png", 512)):
+        big = Image.new("RGB", (1000, 1000), (154, 31, 46))
+        dr = ImageDraw.Draw(big)
+        for pts in (LOGO["a"], LOGO["z"]):
+            dr.polygon([(155 + .9 * float(x), 239 + .9 * float(y)) for x, y in (p.split(",") for p in pts.split())], fill="white")
         buf = io.BytesIO()
-        im.save(buf, "PNG", optimize=True)
-        return buf.getvalue()
-
-    write("assets/logo-red.png", png_bytes(tinted((155, 28, 28), 152)))
-    write("assets/logo-white.png", png_bytes(tinted((237, 237, 232), 152)))
-    for name, size in (("favicon.png", 64), ("apple-touch-icon.png", 180)):
-        bg = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        from PIL import ImageDraw
-        ImageDraw.Draw(bg).rounded_rectangle([0, 0, size - 1, size - 1], radius=round(size * .24), fill=(155, 28, 28, 255))
-        mark = tinted((255, 255, 255), round(size * .66))
-        bg.alpha_composite(mark, ((size - mark.width) // 2, (size - mark.height) // 2))
-        write(f"assets/{name}", png_bytes(bg))
-    og = os.path.join(WEB, "static", "og.png")
-    if os.path.exists(og):
-        with open(og, "rb") as fh:
-            write("assets/og.png", fh.read())
+        big.resize((size, size), Image.LANCZOS).save(buf, "PNG", optimize=True)
+        write(f"assets/{name}", buf.getvalue())
 
 
-def build_news_pages(news):
-    for idx, n in enumerate(news):
-        related = [m for m in news if m is not n and m["category"] == n["category"]][:5]
-        if len(related) < 5:
-            related += [m for m in news if m is not n and m not in related][:5 - len(related)]
-        items = [("Inicio", ""), ("Última hora", "noticias/"), (n["cat_label"], f"categoria/{slugify(n['category'])}/"),
+def build_news_pages(news, dias_ok):
+    for n in news:
+        d = n["dt"]
+        rel = [m for m in news if m is not n and set(m["emp"]) & set(n["emp"])][:3]
+        rel += [m for m in news if m is not n and m not in rel and m["category"] == n["category"]][:6 - len(rel)]
+        items = [("Portada", ""), ("Última hora", "noticias/"), (fecha_corta(d), f"noticias/{d:%Y/%m/%d}/"),
                  (cut(n["clean_title"], 60), n["path"])]
-        body = f"""<div class="wrap narrow">
+        chips = "".join(f'<li><a href="{u(emp_path(t))}">Todo sobre {esc(EMPRESAS[t]["nombre"])}</a></li>'
+                        for t in n["emp"] if t in EMP_OK)
+        body = f"""<div class="w n">
 {crumbs_html(items)}
 <article>
-<a class="chip" href="{u('categoria/' + slugify(n['category']) + '/')}">{esc(n['cat_label'])}</a>
-<h1>{esc(n['title'])}</h1>
-<div class="meta"><time datetime="{n['dt'].isoformat()}">{fecha_larga(n['dt']).capitalize()} · {n['dt']:%H:%M}</time><span>·</span><span>Redacción AZ News</span></div>
-<div class="body lead">{n['body_html']}</div>
+<header class="ph"><a class="tag" href="{u(cat_path(n['category']))}">{esc(n['cat_label'])}</a>
+<h1 style="margin-top:16px;font-size:clamp(32px,4.8vw,50px)">{esc(n['clean_title'])}</h1>
+<p class="meta"><time datetime="{d.isoformat()}">{fecha_larga(d).capitalize()}, {d:%H:%M}</time></p></header>
+<div class="body">{n['body_html']}</div>
+{'<ul class="chips">' + chips + '</ul>' if chips else ''}
 </article>
-{cta_box()}
 {ad()}
-<section class="card"><h2><span class="dot"></span>Más noticias</h2>{feed_items(related, '')}
-<a class="more" href="{u('noticias/')}">Ver toda la última hora →</a></section>
+{cta_box()}
+<section><div class="bh"><h2>Para seguir</h2><a class="more" href="{u(f'noticias/{d:%Y/%m/%d}/')}">Todo lo del {d.day} de {MESES[d.month - 1]}</a></div>{lista(rel, True)}</section>
 </div>"""
-        ld = [{"@context": "https://schema.org", "@type": "NewsArticle", "headline": cut(n["clean_title"], 110),
-               "description": n["desc"], "datePublished": n["dt"].isoformat(), "dateModified": n["dt"].isoformat(),
-               "inLanguage": "es-ES", "mainEntityOfPage": absu(n["path"]), "image": [absu("assets/og.png")],
-               "articleSection": n["cat_label"], "author": org(), "publisher": org()}, crumbs_ld(items)]
-        page(n["path"], n["clean_title"], n["desc"], body, nav="noticias", og_type="article", jsonld=ld)
+        ld = [{"@type": "NewsArticle", "headline": cut(n["clean_title"], 110), "description": n["desc"],
+               "datePublished": d.isoformat(), "dateModified": d.isoformat(), "inLanguage": "es-ES",
+               "mainEntityOfPage": absu(n["path"]), "image": [absu("assets/og.png")], "articleSection": n["cat_label"],
+               "author": {"@id": absu("#org")}, "publisher": {"@id": absu("#org")}}, org(), crumbs_ld(items)]
+        page(n["path"], n["clean_title"], n["desc"], body, nav="noticias", og_type="article", jsonld=ld, noindex=True, pub=d.isoformat())
 
 
 def build_news_lists(news, briefs):
     days = {}
     for n in news:
         days.setdefault(n["dt"].date(), []).append(n)
+    orden = sorted(days)
     brief_days = {b["d"]: b for b in briefs}
-    day_links = "".join(f'<li><a class="chip chip-n" href="{u(f"noticias/{d:%Y/%m/%d}/")}">{fecha_corta(d)}</a></li>'
-                        for d in sorted(days, reverse=True)[:60])
-    body = f"""<div class="wrap narrow">
-<header class="page-head"><h1>Última hora de los mercados</h1>
-<p>Las noticias de bolsa, macro y geopolítica que de verdad mueven el mercado, filtradas por importancia y contadas en un párrafo.</p></header>
-<div class="cta" style="margin-top:20px"><div><h3>Llegan antes al canal</h3><p>Cada alerta sale primero en Telegram, en cuanto pasa.</p></div>{tg_btn(src='list')}</div>
-<section class="card live"><h2><span class="dot"></span>Lo último</h2>
-{feed_items(news[:S['latest_on_list']], 'Las alertas aparecen aquí en cuanto salen en el canal de Telegram.')}</section>
-{ad('adsense_slot_list')}
-{'<section style="margin-top:28px"><h2 style="font-size:18px">Por días</h2><ul class="days">' + day_links + '</ul></section>' if day_links else ''}
-</div>"""
-    page("noticias/", "Última hora de bolsa y mercados",
-         "Alertas de bolsa, macroeconomía, bancos centrales y geopolítica en cuanto pasan, contadas en 30 segundos.",
-         body, nav="noticias")
+    ult = news[0]["dt"].isoformat() if news else None
 
-    for d, items in days.items():
+    bloques = ""
+    for d in sorted(days, reverse=True)[:5]:
+        bloques += (f'<section style="margin-top:40px"><div class="bh"><h2>{fecha_larga(d).rsplit(" de ", 1)[0].capitalize()}</h2>'
+                    f'<a class="more" href="{u(f"noticias/{d:%Y/%m/%d}/")}">Leerlas enteras</a></div>{lista(days[d])}</section>')
+    links = "".join(f'<li><a href="{u(f"noticias/{d:%Y/%m/%d}/")}">{fecha_corta(d)}</a></li>' for d in sorted(days, reverse=True)[5:95])
+    cats = "".join(f'<li><a href="{u(cat_path(c))}">{esc(l)}</a></li>' for c, l in CATS.items() if any(n["category"] == c for n in news))
+    body = f"""<div class="w n">
+<header class="ph"><h1>Última hora de bolsa y economía</h1>
+<p>Solo lo que de verdad mueve el mercado, contado en un párrafo. Hay días con quince noticias y días con una.</p></header>
+<ul class="chips">{cats}</ul>
+{bloques}
+{ad('adsense_slot_list')}
+{cta_box()}
+{'<section><div class="bh"><h2>Días anteriores</h2></div><ul class="chips">' + links + '</ul></section>' if links else ''}
+</div>"""
+    page("noticias/", "Última hora de bolsa y economía",
+         "Noticias de bolsa, economía, bancos centrales y empresas al momento, en español y en un párrafo.",
+         body, nav="noticias", lastmod=ult, jsonld=[org(), {"@type": "CollectionPage", "name": "Última hora de bolsa y economía",
+                                                           "url": absu("noticias/"), "inLanguage": "es-ES"}])
+
+    for i, d in enumerate(orden):
+        items = sorted(days[d], key=lambda n: n["ts"])
+        palabras = sum(n["words"] for n in items)
         b = brief_days.get(d)
-        extra = (f'<a class="card term-card" style="margin-bottom:20px" href="{u(b["path"])}"><span class="chip">Brief del día</span>'
-                 f'<h3 style="margin-top:12px">{esc(b["headline_txt"])}</h3><p>El resumen completo de la mañana en 8 claves.</p></a>') if b else ""
-        title = f"Noticias de bolsa del {d.day} de {MESES[d.month - 1]} de {d.year}"
-        body = f"""<div class="wrap narrow">
-<header class="page-head"><h1>{esc(title)}</h1><p>Todo lo que publicamos el {fecha_larga(d)}.</p></header>
-{extra}<section class="card">{feed_items(sorted(items, key=lambda n: n['ts']), '')}</section>
+        prev, sig = (orden[i - 1] if i else None), (orden[i + 1] if i + 1 < len(orden) else None)
+        fecha = f"{d.day} de {MESES[d.month - 1]} de {d.year}"
+        idx = "".join(f'<li><a href="#n{n["id"]}">{esc(n["clean_title"])}</a></li>' for n in items)
+        ruta = f"noticias/{d:%Y/%m/%d}/"
+        mig = [("Portada", ""), ("Última hora", "noticias/"), (fecha_corta(d), ruta)]
+        num = f"{len(items)} noticias" if len(items) > 1 else "Una noticia"
+        body = f"""<div class="w n">
+{crumbs_html(mig)}
+<header class="ph"><h1>Noticias de bolsa del {fecha_larga(d).rsplit(' de ', 1)[0]}</h1>
+<p>{num} de mercados del {fecha}, en el orden en que salieron.</p></header>
+{'<nav class="idx" aria-label="En esta página"><h2>El día en titulares</h2><ol>' + idx + '</ol></nav>' if len(items) > 2 else ''}
+{''.join(completa(n) for n in items[:4])}
+{ad()}
+{''.join(completa(n) for n in items[4:])}
+{f'<p><a class="more" href="{u(b["path"])}">Lee también el resumen de esa mañana</a></p>' if b else ''}
+<nav class="pg" aria-label="Otros días">{f'<a class="btn k s" href="{u(f"noticias/{prev:%Y/%m/%d}/")}">{fecha_corta(prev)}</a>' if prev else '<span></span>'}{f'<a class="btn k s" href="{u(f"noticias/{sig:%Y/%m/%d}/")}">{fecha_corta(sig)}</a>' if sig else ''}</nav>
 {cta_box()}
 </div>"""
-        page(f"noticias/{d:%Y/%m/%d}/", title, f"Las noticias de mercados del {fecha_larga(d)}: " +
-             cut("; ".join(n["clean_title"] for n in items[:3]), 120), body, nav="noticias")
+        ld = [{"@type": "NewsArticle", "headline": f"Noticias de bolsa del {fecha}",
+               "description": cut(". ".join(n["clean_title"] for n in items[-3:]), 200),
+               "datePublished": items[0]["dt"].isoformat(), "dateModified": items[-1]["dt"].isoformat(), "inLanguage": "es-ES",
+               "mainEntityOfPage": absu(ruta), "image": [absu("assets/og.png")],
+               "author": {"@id": absu("#org")}, "publisher": {"@id": absu("#org")}}, org(), crumbs_ld(mig)]
+        page(ruta, f"Noticias de bolsa del {fecha}", cut(". ".join(n["clean_title"] for n in reversed(items)), 155), body,
+             nav="noticias", og_type="article", jsonld=ld, noindex=palabras < MIN_PALABRAS, lastmod=items[-1]["dt"].isoformat(),
+             pub=items[0]["dt"].isoformat())
 
     for cat, label in CATS.items():
         items = [n for n in news if n["category"] == cat]
         if not items:
             continue
-        body = f"""<div class="wrap narrow">
-<header class="page-head"><span class="chip">{esc(label)}</span><h1 style="margin-top:12px">Noticias de {esc(label.lower())}</h1><p>{esc(CAT_INTRO[cat])}</p></header>
-<section class="card">{feed_items(items[:100], '')}</section>
+        mig = [("Portada", ""), ("Última hora", "noticias/"), (label, cat_path(cat))]
+        body = f"""<div class="w n">
+{crumbs_html(mig)}
+<header class="ph"><h1>Noticias de {esc(label.lower())}</h1><p>{esc(CAT_INTRO[cat])}</p></header>
+{''.join(completa(n, dia=True) for n in items[:12])}
+{ad()}
 {cta_box()}
+{'<section><div class="bh"><h2>Anteriores</h2></div>' + lista(items[12:80], True) + '</section>' if len(items) > 12 else ''}
 </div>"""
-        page(f"categoria/{slugify(cat)}/", f"Noticias de {label.lower()}", CAT_INTRO[cat], body, nav="noticias")
+        page(cat_path(cat), f"Noticias de {label.lower()} hoy", CAT_INTRO[cat], body, nav="noticias",
+             noindex=sum(n["words"] for n in items[:12]) < MIN_PALABRAS, lastmod=items[0]["dt"].isoformat(), jsonld=[org(), crumbs_ld(mig)])
 
 
-def short_label(label):
-    """'EN CONTEXTO 2/4 · Inteligencia artificial' -> 'Inteligencia artificial', 'LA HISTORIA DEL DÍA · ...' -> 'La historia'."""
-    parts = [x.strip() for x in (label or "").split("·")]
-    first = parts[0].upper()
-    if first.startswith("EN CONTEXTO") and len(parts) > 1:
-        return cut(parts[1], 26)
-    fixed = {"LA HISTORIA DEL DÍA": "La historia del día", "EL CONCEPTO DEL DÍA": "El concepto",
-             "CÓMO TE AFECTA": "Cómo te afecta", "DATO CURIOSO": "Dato curioso"}
-    return fixed.get(first, sentence_case(parts[0]) if parts[0] else "")
+def build_companies(news):
+    fichas = []
+    for tk in EMP_OK:
+        e = EMPRESAS[tk]
+        items = [n for n in news if tk in n["emp"]]
+        ruta = emp_path(tk)
+        fichas.append((e, items, ruta))
+        mig = [("Portada", ""), ("Empresas", "empresa/"), (e["nombre"], ruta)]
+        cot = f" ({tk})" if len(tk) <= 5 else ""
+        body = f"""<div class="w n">
+{crumbs_html(mig)}
+<header class="ph"><h1>Noticias de {esc(e['nombre'])}{cot} en español</h1><p>{esc(e['que'])} Aquí está todo lo que hemos contado, de lo más reciente a lo más antiguo.</p></header>
+{''.join(completa(n, dia=True) for n in items[:5])}
+{ad()}
+{''.join(completa(n, dia=True) for n in items[5:40])}
+{cta_box(f'¿Sigues a {e["nombre"]}?', 'Sus noticias salen en el canal de Telegram en cuanto las publicamos.')}
+</div>"""
+        page(ruta, f"Noticias de {e['nombre']}{cot} en español", cut(f"{e['que']} Lo último, {items[0]['clean_title']}", 155), body,
+             nav="empresas", noindex=sum(n["words"] for n in items) < MIN_PALABRAS, lastmod=items[0]["dt"].isoformat(),
+             jsonld=[org(), crumbs_ld(mig), {"@type": "CollectionPage", "name": f"Noticias de {e['nombre']}", "url": absu(ruta),
+                                             "inLanguage": "es-ES", "about": {"@type": "Corporation", "name": e["nombre"]}}])
+    fichas.sort(key=lambda f: -f[1][0]["ts"])
+    lis = "".join(f'<div><h3><a href="{u(r)}">{esc(e["nombre"])}</a></h3>{lista(it[:3], True)}</div>' for e, it, r in fichas)
+    body = f"""<div class="w">
+<header class="ph"><h1>Noticias por empresas</h1><p>Las que más salen en nuestras noticias, con todo lo que les ha ido pasando.</p></header>
+<div class="cols3" style="row-gap:30px">{lis}</div>
+{ad('adsense_slot_list')}<div style="margin-top:50px">{cta_box()}</div></div>"""
+    page("empresa/", "Noticias por empresas", "Alibaba, Nvidia, AST SpaceMobile, Oklo, Amper, OHLA y otras empresas, con sus noticias de bolsa en español.",
+         body, nav="empresas", lastmod=news[0]["dt"].isoformat() if news else None, jsonld=[org()])
+
+
+def abecedario(actual=""):
+    return '<ul class="az" aria-label="Abecedario">' + "".join(
+        f'<li><a href="{u(dic_path(w))}"{" aria-current=page" if w["l"] == actual else ""} aria-label="{w["l"]} de {esc(w["t"])}">{w["l"]}</a></li>' if w["c"]
+        else f'<li><a href="{u("diccionario/")}#enye" aria-label="La eñe la seguimos buscando">Ñ</a></li>' for w in DICCIONARIO) + "</ul>"
+
+
+def dic_path(w):
+    return f"diccionario/{slugify(w['t'])}/"
+
+
+CALC = {
+    "interes-compuesto": ("Calculadora de interés compuesto", "Cuánto puedes juntar ahorrando cada mes"),
+    "hipoteca": ("Calculadora de hipoteca variable", "Tu cuota ahora y si el euríbor se mueve un punto"),
+    "comisiones": ("Calculadora de comisiones de un fondo", "Lo que te cuesta una comisión alta con los años"),
+}
+
+
+def build_dictionary(terms, news):
+    por = {w["l"]: w for w in DICCIONARIO}
+    reales = [w for w in DICCIONARIO if w["c"]]
+    for i, w in enumerate(reales):
+        ruta = dic_path(w)
+        mig = [("Portada", ""), ("Diccionario", "diccionario/"), (w["t"], ruta)]
+        ver = "".join(f'<li><a href="{u(dic_path(por[l]))}">{l} de {esc(por[l]["t"])}</a></li>' for l in w["v"])
+        calc = ""
+        if w.get("calc"):
+            calc = f'<p><a class="btn" href="{u("calculadoras/" + w["calc"] + "/")}">{esc("Pruébalo con tus números")}</a></p>'
+        rx = re.compile(r"(?<!\w)" + re.escape(w["t"].split()[0]) + r"(?:s|es)?(?!\w)", re.I)
+        enlas = [n for n in news if rx.search(n["clean_title"])][:4] if w["l"] in "BHIJNOPSZ" else []
+        a, z = reales[i - 1], reales[(i + 1) % len(reales)]
+        body = f"""<div class="w n">
+{crumbs_html(mig)}
+<article>
+<header class="lhero"><div class="L">{letra(w['l'], ROJO)}</div><div><h1>{esc(w['q'])}</h1><p>{esc(w['r'])}</p></div></header>
+<div class="body" style="margin-top:32px">{''.join(f'<p>{esc(p)}</p>' for p in w['c'])}</div>
+<section class="ej"><h2>Con números</h2><p>{esc(w['e'])}</p></section>
+{calc}
+<section class="ojo"><h2>El error típico</h2><p>{esc(w['o'])}</p></section>
+</article>
+{ad()}
+<section><div class="bh"><h2>Va de la mano de</h2></div><ul class="chips">{ver}</ul></section>
+{'<section style="margin-top:44px"><div class="bh"><h2>En las noticias</h2></div>' + lista(enlas, True) + '</section>' if enlas else ''}
+<section style="margin-top:44px"><div class="bh"><h2>Más letras</h2></div>{abecedario(w['l'])}</section>
+<nav class="pg" aria-label="Otras palabras"><a class="btn k s" href="{u(dic_path(a))}">{a['l']} de {esc(a['t'])}</a><a class="btn k s" href="{u(dic_path(z))}">{z['l']} de {esc(z['t'])}</a></nav>
+{cta_box('Entender la noticia ayuda', 'En el canal contamos lo que pasa en los mercados, en un párrafo.')}
+</div>"""
+        ld = [{"@type": "Article", "headline": w["q"], "description": w["r"], "datePublished": S["diccionario_fecha"],
+               "dateModified": S["diccionario_fecha"], "inLanguage": "es-ES", "mainEntityOfPage": absu(ruta),
+               "image": [absu(f"assets/og/{slugify(w['l']) if w['l'] != 'Ñ' else 'enye'}.png")],
+               "author": {"@id": absu("#org")}, "publisher": {"@id": absu("#org")},
+               "about": {"@type": "DefinedTerm", "name": w["t"], "description": w["r"],
+                         "inDefinedTermSet": absu("diccionario/")}}, org(), crumbs_ld(mig)]
+        page(ruta, w["q"], cut(w["r"], 155), body, nav="diccionario", og_type="article", jsonld=ld,
+             image=f"assets/og/{w['l'].lower()}.png", lastmod=S["diccionario_fecha"])
+
+    lis = ""
+    for i, w in enumerate(DICCIONARIO):
+        col = (ROJO, TINTA)[i % 2]
+        dentro = f'<div class="L">{letra(w["l"], col)}</div><div><h2>{esc(w["t"])}</h2><p>{esc(w["r"])}</p></div>'
+        lis += (f'<li><a href="{u(dic_path(w))}">{dentro}</a></li>' if w["c"] else f'<li id="enye"><div>{dentro}</div></li>')
+    extra = "".join(f'<li><a href="{u(t["path"])}">{esc(t["bare"])}</a></li>' for t in terms)
+    body = f"""<div class="w">
+<header class="ph"><h1>Invertir, de la A a la Z</h1><p>Una palabra por letra, con un ejemplo en euros y el error que comete casi todo el mundo.</p></header>
+<ul class="dl">{lis}</ul>
+{ad('adsense_slot_list')}
+{'<section class="b"><div class="bh"><h2>Palabras que salieron en las noticias</h2></div><ul class="chips">' + extra + '</ul></section>' if extra else ''}
+<div style="margin-top:50px">{cta_box()}</div>
+</div>"""
+    page("diccionario/", "Diccionario de inversión de la A a la Z", "Acción, bono, ETF, PER, TIR... Las palabras de la inversión explicadas en cristiano, con ejemplos en euros.",
+         body, nav="diccionario", image="assets/og-diccionario.png", lastmod=S["diccionario_fecha"],
+         jsonld=[org(), {"@type": "DefinedTermSet", "@id": absu("diccionario/"), "name": "Diccionario de inversión de la A a la Z", "inLanguage": "es-ES",
+                         "hasDefinedTerm": [{"@type": "DefinedTerm", "name": w["t"], "url": absu(dic_path(w))} for w in reales]}])
+
+
+def eur(x, dec=0):
+    s = f"{x:,.{dec}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return s + "\u00a0€"
+
+
+def acumula(p, a, r, n):
+    m, s = (1 + r) ** (1 / 12) - 1, p
+    for _ in range(n * 12):
+        s = s * (1 + m) + a
+    return s
+
+
+def cuota(p, t, n):
+    i, k = t / 1200, n * 12
+    return p * i / (1 - (1 + i) ** -k) if i else p / k
+
+
+def build_calcs():
+    def campo(n, label, val):
+        return f'<label>{esc(label)}<input name="{n}" inputmode="decimal" autocomplete="off" value="{val}"></label>'
+
+    t1 = "".join(f"<tr><th scope=row>{n} años</th><td>{eur(1200 * n)}</td><td>{eur(acumula(0, 100, .03, n))}</td><td>{eur(acumula(0, 100, .05, n))}</td><td>{eur(acumula(0, 100, .07, n))}</td></tr>" for n in (5, 10, 20, 30))
+    t2 = "".join(f"<tr><th scope=row>{t:g} %".replace(".", ",") + "</th>" + "".join(f"<td>{eur(cuota(150000, t, n))}</td>" for n in (15, 20, 25, 30)) + "</tr>" for t in (2.5, 3, 3.5, 4, 4.5, 5))
+    t3 = "".join(f"<tr><th scope=row>{str(c).replace('.', ',')} %</th>" + "".join(f"<td>{eur(acumula(10000, 0, .05 - c / 100, n))}</td>" for n in (10, 20, 30)) + "</tr>" for c in (0.2, 0.5, 1.0, 1.5, 2.0))
+    d = lambda w: u(f"diccionario/{w}/")
+    P = {
+        "interes-compuesto": (
+            [("p", "Empiezas con (€)", "1.000".replace(".", "")), ("a", "Añades cada mes (€)", "100"), ("r", "Rentabilidad al año (%)", "5"), ("n", "Años", "20"), ("i", "Subida de precios al año (%)", "2")],
+            "Pon lo que tienes, lo que puedes ahorrar al mes y los años por delante. Verás cuánto pones tú y cuánto ponen los intereses.",
+            f"""<h2>Qué es el interés compuesto</h2><p>Es ganar intereses sobre los intereses que ya habías ganado. El primer año casi no se nota. Con 100 € al mes al 5 %, hacen falta unos 26 años para que los intereses superen a lo que has puesto tú, y desde ahí la diferencia se dispara.</p>
+<h2>Cuánto se junta con 100 € al mes</h2><table><thead><tr><th>Tiempo</th><th>Has puesto</th><th>Al 3 %</th><th>Al 5 %</th><th>Al 7 %</th></tr></thead><tbody>{t1}</tbody></table>
+<p>La tabla supone que ganas lo mismo todos los años. En la bolsa eso no pasa, hay años muy buenos y años muy malos.</p>
+<h2>Por qué pedimos la subida de precios</h2><p>Porque dentro de veinte años un euro comprará menos que hoy. El dato que de verdad te interesa es el que descuenta la <a href="{d('inflacion')}">inflación</a>.</p>
+<h2>Cómo está hecho el cálculo</h2><p>Pasamos la rentabilidad anual a mensual y añadimos tu aportación al final de cada mes. No resta impuestos ni <a href="{u('calculadoras/comisiones/')}">comisiones</a>.</p>"""),
+        "hipoteca": (
+            [("p", "Lo que te queda por pagar (€)", "150000"), ("n", "Años que te quedan", "25"), ("e", "Euríbor (%)", "3,33"), ("d", "Diferencial (%)", "0,75")],
+            "Mira en tu recibo lo que debes y en tu escritura el diferencial. Hemos puesto de ejemplo un euríbor del 3,33 %, la media provisional de diciembre de 2026. Cámbialo por el del mes que diga tu contrato.",
+            f"""<h2>Cuánto se paga por 150.000 €</h2><table><thead><tr><th>Interés</th><th>15 años</th><th>20 años</th><th>25 años</th><th>30 años</th></tr></thead><tbody>{t2}</tbody></table>
+<h2>Cómo se revisa la cuota</h2><p>Cada seis o doce meses el banco suma el euríbor de referencia y tu diferencial, y calcula la cuota nueva con lo que te queda por pagar. Si el euríbor está por debajo del de tu última revisión, pagarás menos, y si está por encima, más.</p>
+<h2>Cómo está hecho el cálculo</h2><p>Es el sistema francés, el normal en España, con una cuota igual todos los meses mientras no cambie el tipo. No incluye seguros ni otros productos del banco. Tienes la explicación completa en <a href="{d('hipoteca-variable')}">H de hipoteca variable</a>.</p>"""),
+        "comisiones": (
+            [("p", "Empiezas con (€)", "10000"), ("a", "Añades cada mes (€)", "0"), ("r", "Rentabilidad al año, antes de comisiones (%)", "5"), ("n", "Años", "30"), ("x", "Comisión del fondo barato (%)", "0,2"), ("y", "Comisión del fondo caro (%)", "1,5")],
+            "Compara dos fondos que invierten en lo mismo y cobran distinto. El dato que buscas en la ficha son los gastos corrientes.",
+            f"""<h2>Cómo quedan 10.000 € al 5 %</h2><table><thead><tr><th>Comisión al año</th><th>10 años</th><th>20 años</th><th>30 años</th></tr></thead><tbody>{t3}</tbody></table>
+<h2>Por qué se nota tanto</h2><p>La comisión no se cobra sobre lo que ganas, sino sobre todo lo que tienes, y todos los años. Lo que se va hoy tampoco crece mañana.</p>
+<h2>Dónde encontrar la comisión de tu fondo</h2><p>En el documento de datos fundamentales, el <a href="{d('kid')}">KID</a>, en el apartado de costes. Tu banco está obligado a dártelo antes de vendértelo.</p>
+<h2>Cómo está hecho el cálculo</h2><p>Restamos la comisión a la rentabilidad de cada año y suponemos que las dos son siempre iguales. Sirve para comparar, no para adivinar lo que tendrás.</p>"""),
+    }
+    for k, (campos, intro, texto) in P.items():
+        nombre, sub = CALC[k]
+        ruta = f"calculadoras/{k}/"
+        mig = [("Portada", ""), ("Calculadoras", "calculadoras/"), (nombre, ruta)]
+        otras = "".join(f'<li><a href="{u("calculadoras/" + o + "/")}">{esc(CALC[o][0])}</a></li>' for o in CALC if o != k)
+        body = f"""<div class="w">
+{crumbs_html(mig)}
+<header class="ph"><h1>{esc(nombre)}</h1><p>{esc(intro)}</p></header>
+<div class="calc"><form data-calc="{k}">{''.join(campo(*c) for c in campos)}</form><div class="res" id="res" aria-live="polite"><p>Activa JavaScript para ver el resultado. Más abajo tienes una tabla con ejemplos.</p></div></div>
+{ad()}
+</div><div class="w n txt body">{texto}
+<p class="note">Son cálculos orientativos y no una recomendación. No guardamos lo que escribes, todo se calcula en tu móvil u ordenador.</p>
+<h2>Otras calculadoras</h2><ul class="chips">{otras}</ul></div>
+<div class="w n" style="margin-top:44px">{cta_box()}</div>
+<script src="{u('assets/calc.js')}?v={CSS_V}" defer></script>"""
+        page(ruta, nombre, cut(f"{sub}. Gratis, sin registro y con ejemplos en euros.", 155), body, nav="calculadoras",
+             image="assets/og-calculadoras.png", lastmod=S["diccionario_fecha"],
+             jsonld=[org(), crumbs_ld(mig), {"@type": "WebApplication", "name": nombre, "url": absu(ruta), "applicationCategory": "FinanceApplication",
+                                            "operatingSystem": "Web", "inLanguage": "es-ES", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}])
+    body = f"""<div class="w"><header class="ph"><h1>Calculadoras</h1><p>Tres cuentas que conviene hacer antes de mover el dinero. Sin registro.</p></header>
+<div class="calcs">{calc_cards()}</div><div style="margin-top:60px">{cta_box()}</div></div>"""
+    page("calculadoras/", "Calculadoras de ahorro, hipoteca y comisiones", "Calcula el interés compuesto, la cuota de tu hipoteca variable y lo que te cuestan las comisiones de un fondo.",
+         body, nav="calculadoras", image="assets/og-calculadoras.png", lastmod=S["diccionario_fecha"], jsonld=[org()])
+
+
+def calc_cards():
+    corto = {"interes-compuesto": "Interés compuesto", "hipoteca": "Hipoteca variable", "comisiones": "Comisiones de un fondo"}
+    return "".join(f'<a href="{u("calculadoras/" + k + "/")}"><h3>{corto[k]}</h3><p>{esc(s)}</p></a>' for k, (_, s) in CALC.items())
 
 
 def build_briefs(briefs, terms):
-    term_by_brief = {t["brief"]["date"]: t for t in terms}
+    term_by = {t["brief"]["date"]: t for t in terms}
     for i, b in enumerate(briefs):
-        d = b["d"]
-        secs, jump = [], []
-        img_first = None
+        d, secs = b["d"], []
         for k, p in enumerate(b["posts"]):
-            sid = f"s{p['n']}"
             label = p["label"] or ("La historia del día" if k == 0 else "")
-            head = sentence_case(p["headline"], p["body"]) if p["headline"] else label
-            fig = ""
-            if p["png"] and os.path.exists(p["png"]):
-                webp, jpg = image_variants(p["png"], f"brief/{b['date']}/post_{p['n']}")
-                img_first = img_first or jpg
-                lazy = "" if k == 0 else ' loading="lazy" decoding="async"'
-                fig = (f'<figure><img src="{u(webp)}" width="1080" height="1350" alt="{esc(label + ". " + head)}"{lazy}></figure>')
-            term = term_by_brief.get(b["date"])
-            more = (f'<p><a class="more" href="{u(term["path"])}">Ver «{esc(term["bare"])}» en el glosario →</a></p>'
-                    if term and term["post"] is p else "")
-            secs.append(f'<section class="sec" id="{sid}">'
-                        f'{"<span class=chip>" + esc(label.capitalize() if label.isupper() else label) + "</span>" if label else ""}'
-                        f'<h2>{esc(head)}</h2>{fig}<div class="body">{paragraphs(p["body"])}</div>{more}</section>')
-            if k == 1:
-                secs.append(cta_box("¿Te ha servido? Cada mañana en tu móvil",
-                                    "El brief sale a primera hora en el canal de Telegram, con las tarjetas listas para guardar."))
-            if k in (1, 4):
+            parts = [x.strip() for x in label.split("·")]
+            corto = parts[1] if parts[0].upper().startswith("EN CONTEXTO") and len(parts) > 1 else sentence_case(parts[0])
+            t = sentence_case(p["headline"], p["body"]) if p["headline"] else corto
+            secs.append(f'<section class="item"><div class="k1"><span class="tag p">{esc(corto)}</span></div><h2>{esc(t)}</h2>'
+                        f'<div class="body">{paragraphs(p["body"])}</div></section>')
+            if k == 3:
                 secs.append(ad())
-            jump.append(f'<li><a href="#{sid}">{esc(short_label(label) or cut(head, 24))}</a></li>')
-        newer = briefs[i - 1] if i > 0 else None
-        older = briefs[i + 1] if i + 1 < len(briefs) else None
-        pager = '<nav class="pager">' + (
-            f'<a class="btn btn-ghost" href="{u(older["path"])}">← {fecha_corta(older["d"])}</a>' if older else "<span></span>") + (
-            f'<a class="btn btn-ghost" href="{u(newer["path"])}">{fecha_corta(newer["d"])} →</a>' if newer else "<span></span>") + "</nav>"
-        items = [("Inicio", ""), ("Brief diario", "brief/"), (fecha_corta(d), b["path"])]
-        thermo = f'<span class="thermo">🌡 Termómetro · {esc(b["thermo"])}</span>' if b["thermo"] else ""
-        body = f"""<div class="wrap narrow">
-{crumbs_html(items)}
-<article>
-<span class="chip">Brief diario · {fecha_corta(d)}</span>
-<h1>{esc(b['title'])}</h1>
-<div class="meta"><span>Las 8 claves para empezar el día</span>{thermo}</div>
-<ul class="jump">{''.join(jump)}</ul>
+        old, new = (briefs[i + 1] if i + 1 < len(briefs) else None), (briefs[i - 1] if i else None)
+        fecha = f"{d.day} de {MESES[d.month - 1]} de {d.year}"
+        mig = [("Portada", ""), ("Resúmenes", "brief/"), (fecha_corta(d), b["path"])]
+        pub = dt.datetime.combine(d, dt.time(8, 45), TZ).isoformat()
+        body = f"""<div class="w n">
+{crumbs_html(mig)}
+<header class="ph"><h1>{esc(b['headline_txt'])}</h1><p>El resumen de mercados del {fecha_larga(d)}.</p></header>
 {''.join(secs)}
-</article>
+<nav class="pg" aria-label="Otros resúmenes">{f'<a class="btn k s" href="{u(old["path"])}">{fecha_corta(old["d"])}</a>' if old else '<span></span>'}{f'<a class="btn k s" href="{u(new["path"])}">{fecha_corta(new["d"])}</a>' if new else ''}</nav>
 {cta_box()}
-{pager}
 </div>"""
-        ld = [{"@context": "https://schema.org", "@type": "NewsArticle", "headline": cut(b["title"], 110),
-               "description": b["desc"], "datePublished": f"{b['date']}T08:00:00+02:00", "inLanguage": "es-ES",
-               "mainEntityOfPage": absu(b["path"]), "image": [absu(img_first)] if img_first else [absu("assets/og.png")],
-               "author": org(), "publisher": org()}, crumbs_ld(items)]
-        page(b["path"], b["title"], b["desc"], body, nav="brief", image=img_first, og_type="article", jsonld=ld)
-
-    rows = "".join(f'<li><a href="{u(b["path"])}"><span>{fecha_larga(b["d"]).capitalize()}</span>'
-                   f'<span class="c">{esc(b["headline_txt"])}</span></a></li>' for b in briefs)
-    body = f"""<div class="wrap narrow">
-<header class="page-head"><h1>Brief diario de mercados</h1>
-<p>Cada mañana, la historia del día, un concepto explicado en 30 segundos, el contexto que importa y los números que hay que vigilar.</p></header>
-<section class="card">{'<ul class="feed brief-list">' + rows.replace('<a ', '<a style="grid-template-columns:1fr" ') + '</ul>' if rows else '<p class="empty">El primer brief aparecerá aquí mañana a primera hora.</p>'}</section>
-{cta_box('Recíbelo cada mañana', 'El brief sale a primera hora en el canal de Telegram, gratis.')}
-</div>"""
-    page("brief/", "Brief diario de bolsa y mercados",
-         "El resumen de mercados de cada mañana en 8 claves: la historia del día, un concepto, el contexto y los niveles a vigilar.",
-         body, nav="brief")
+        ld = [{"@type": "NewsArticle", "headline": cut(b["headline_txt"], 110), "description": b["desc"], "datePublished": pub, "dateModified": pub,
+               "inLanguage": "es-ES", "mainEntityOfPage": absu(b["path"]), "image": [absu("assets/og.png")],
+               "author": {"@id": absu("#org")}, "publisher": {"@id": absu("#org")}}, org(), crumbs_ld(mig)]
+        page(b["path"], f"{cut(b['headline_txt'], 58)} ({fecha_corta(d)})", b["desc"], body, og_type="article", jsonld=ld, lastmod=b["date"], pub=pub)
+    lis = "".join(f'<li><a href="{u(b["path"])}"><time datetime="{b["date"]}">{b["d"].day} {MES_CORTO[b["d"].month - 1]}</time><span><b>{esc(b["headline_txt"])}</b></span></a></li>' for b in briefs)
+    body = f"""<div class="w n"><header class="ph"><h1>Resúmenes de mercados</h1><p>La historia del día, un concepto y el contexto, en ocho puntos.</p></header>
+<ul class="ls">{lis}</ul>{cta_box()}</div>"""
+    page("brief/", "Resúmenes de mercados", "Resúmenes de bolsa y economía en ocho puntos, con la historia del día, un concepto y el contexto.", body, jsonld=[org()])
 
 
-def build_glossary(terms):
+def build_old_terms(terms):
+    """Los conceptos que salieron en los resúmenes. Son cortos y dependen de la noticia de ese día, así que no se indexan."""
     for t in terms:
         p, b = t["post"], t["brief"]
-        items = [("Inicio", ""), ("Glosario", "glosario/"), (t["bare"], t["path"])]
-        fig = ""
-        if p["png"] and os.path.exists(p["png"]):
-            webp, jpg = image_variants(p["png"], f"brief/{b['date']}/post_{p['n']}")
-            fig = f'<figure style="margin:0 0 22px"><img src="{u(webp)}" width="1080" height="1350" alt="{esc(t["name"])} explicado" style="border-radius:22px;max-width:420px;width:100%"></figure>'
-        else:
-            jpg = None
-        title = f"Qué es {t['name'][:1].lower() + t['name'][1:]}"
-        others = [o for o in terms if o is not t][:8]
-        other_html = "".join(f'<li><a href="{u(o["path"])}">{esc(o["bare"])}</a></li>' for o in others)
-        body = f"""<div class="wrap narrow">
-{crumbs_html(items)}
-<article>
-<span class="chip">Glosario · explicado en 30 segundos</span>
-<h1>{esc(title)}</h1>
-<div class="meta"><span>Publicado en el brief del {fecha_larga(b['d'])}</span></div>
-{fig}
-<div class="body lead">{paragraphs(p['body'])}</div>
-<p><a class="more" href="{u(b['path'])}">Lee el brief completo de ese día →</a></p>
-</article>
-{cta_box('Un concepto nuevo cada mañana', 'Aprende a leer el mercado en 30 segundos al día, gratis en Telegram.')}
-{ad()}
-{'<section style="margin-top:20px"><h2 style="font-size:18px">Más conceptos</h2><ul class="terms">' + other_html + '</ul></section>' if other_html else ''}
-</div>"""
-        ld = [{"@context": "https://schema.org", "@type": "Article", "headline": title, "description": t["desc"],
-               "datePublished": f"{b['date']}T08:00:00+02:00", "inLanguage": "es-ES", "mainEntityOfPage": absu(t["path"]),
-               "image": [absu(jpg)] if jpg else [absu("assets/og.png")], "author": org(), "publisher": org(),
-               "about": {"@type": "DefinedTerm", "name": t["bare"], "description": t["desc"]}}, crumbs_ld(items)]
-        page(t["path"], f"{title}: explicado fácil", t["desc"], body, nav="glosario", image=jpg, og_type="article", jsonld=ld)
-
-    lis = "".join(f'<li><a href="{u(t["path"])}">{esc(t["bare"])}<span>{esc(cut(t["desc"], 70))}</span></a></li>' for t in terms)
-    body = f"""<div class="wrap">
-<header class="page-head"><h1>Glosario de inversión</h1>
-<p>Los conceptos que salen en las noticias de bolsa, explicados con ejemplos de la vida real. Uno nuevo cada mañana.</p></header>
-<div style="margin-top:22px">{'<ul class="terms">' + lis + '</ul>' if lis else '<p class="empty">El primer concepto aparecerá con el próximo brief.</p>'}</div>
-<div class="narrow" style="margin:0 auto">{cta_box('Un concepto nuevo cada mañana', 'Aprende a leer el mercado en 30 segundos al día, gratis en Telegram.')}</div>
-</div>"""
-    page("glosario/", "Glosario de inversión y bolsa explicado fácil",
-         "Qué es un bono basura, una OPA, el PER o el VIX: conceptos de inversión explicados en 30 segundos con ejemplos reales.",
-         body, nav="glosario")
+        mig = [("Portada", ""), ("Diccionario", "diccionario/"), (t["bare"], t["path"])]
+        body = f"""<div class="w n">{crumbs_html(mig)}
+<article><header class="ph"><h1>{esc(t['bare'])}</h1><p class="meta">Salió en el resumen del {fecha_larga(b['d'])}</p></header>
+<div class="body">{paragraphs(p['body'])}</div><p><a class="more" href="{u(b['path'])}">Leer el resumen de ese día</a></p></article>
+<section class="b"><div class="bh"><h2>El diccionario completo</h2></div>{abecedario()}</section>{cta_box()}</div>"""
+        page(t["path"], t["bare"], t["desc"], body, nav="diccionario", noindex=True)
 
 
-def build_home(news, briefs, terms):
-    b = briefs[0] if briefs else None
-    if b:
-        img = ""
-        p0 = b["posts"][0]
-        if p0["png"] and os.path.exists(p0["png"]):
-            webp, _ = image_variants(p0["png"], f"brief/{b['date']}/post_{p0['n']}")
-            img = f'<img src="{u(webp)}" width="1080" height="1350" alt="">'
-        toc = "".join(f'<li><b>{k + 1}</b>{esc(sentence_case(p["headline"], p["body"]) if p["headline"] else p["label"])}</li>'
-                      for k, p in enumerate(b["posts"][:8]))
-        brief_html = (f'<section class="card"><h2><span class="dot"></span>Brief · {fecha_larga(b["d"])}</h2>'
-                      f'<a class="brief-card" href="{u(b["path"])}">{img}<div><h3>{esc(b["headline_txt"])}</h3>'
-                      f'<ul class="toc">{toc}</ul></div></a><a class="more" href="{u(b["path"])}">Leer el brief completo →</a></section>')
-    else:
-        brief_html = ('<section class="card"><h2><span class="dot"></span>Brief diario</h2>'
-                      '<p class="empty">El resumen de la mañana aparecerá aquí con el próximo brief.</p></section>')
-    t = terms[-1] if terms else None
-    if terms:
-        latest_term = max(terms, key=lambda x: x["brief"]["date"])
-        term_html = (f'<section class="card"><h2><span class="dot"></span>Concepto del día</h2>'
-                     f'<a class="term-card" href="{u(latest_term["path"])}"><h3>{esc(latest_term["bare"])}</h3>'
-                     f'<p>{esc(latest_term["desc"])}</p></a><a class="more" href="{u("glosario/")}">Ver el glosario →</a></section>')
-    else:
-        term_html = ""
-    body = f"""<div class="wrap">
-<section class="hero">
-<h1>Lo que mueve tu dinero, <em>en 30 segundos</em></h1>
-<p>Alertas de bolsa, macro y geopolítica en cuanto pasan, y un brief cada mañana con lo que hay que saber. Filtrado por importancia, sin ruido.</p>
-<div class="row">{tg_btn('Unirme gratis en Telegram', 'btn btn-lg', 'hero')}<a class="btn btn-ghost btn-lg" href="{u('noticias/')}">Ver la última hora</a></div>
-</section>
-<div class="grid">
-<div>{brief_html}</div>
-<div><section class="card live"><h2><span class="dot"></span>Última hora</h2>
-{feed_items(news[:S['latest_on_home']], 'Las alertas aparecen aquí en cuanto salen en el canal de Telegram.')}
-<a class="more" href="{u('noticias/')}">Toda la última hora →</a></section></div>
-</div>
+def build_home(news, briefs):
+    hoy = news[0]["dt"].date() if news else dt.datetime.now(TZ).date()
+    n0, resto = (news[0], news[1:7]) if news else (None, [])
+    del_dia = [n for n in news if n["dt"].date() == hoy]
+    lead = ""
+    if n0:
+        z = f'<svg class="bigz" aria-hidden="true" viewBox="380 100 390 485"><path fill="#fff" d="{_poly(LOGO["z"])}"/></svg>'
+        side = "".join(f'<li><a href="{u(n["path"])}"><time datetime="{n["dt"].isoformat()}">'
+                       + (f"{n['dt']:%H:%M}" if n["dt"].date() == hoy else f"{n['dt'].day} {MES_CORTO[n['dt'].month - 1]}")
+                       + f'</time><span><b>{esc(n["clean_title"])}</b></span></a></li>' for n in resto[:5])
+        lead = f"""<section class="lead" aria-label="Lo último"><a href="{u(n0['path'])}">{z}<span class="k1"><span class="tag">{esc(n0['cat_label'])}</span><time datetime="{n0['dt'].isoformat()}">{n0['dt']:%H:%M}</time></span>
+<div><h2>{esc(n0['clean_title'])}</h2><p>{esc(cut(plain(n0['body_html']), 190))}</p></div></a>
+<div class="side"><h2>Justo antes</h2><ul class="ls">{side}</ul></div></section>"""
+    usadas = {id(n) for n in news[:6]}
+    cols = ""
+    for titulo, cats in (("Economía y bancos centrales", ("macro", "bancos_centrales")), ("Empresas", ("empresas",)), ("Materias primas y geopolítica", ("materias_primas", "geopolitica"))):
+        it = [n for n in news if n["category"] in cats and id(n) not in usadas][:4]
+        cols += f'<div><h3><a href="{u(cat_path(cats[0]))}">{titulo}</a></h3>{lista(it, True)}</div>'
+    reales = [w for w in DICCIONARIO if w["c"]]
+    w = reales[hoy.toordinal() % len(reales)]      # cada día una letra
+    cuantas = f"{len(del_dia)} noticias" if len(del_dia) != 1 else "Una noticia"
+    emp = "".join(f'<li><a href="{u(emp_path(t))}">{esc(EMPRESAS[t]["nombre"])}</a></li>' for t in EMP_OK[:14])
+    body = f"""<div class="w">
+<div class="hoyh"><h1>Noticias de bolsa y economía</h1><p>{fecha_larga(hoy).capitalize()}. {cuantas}.</p></div>
+{lead}
+<section class="b"><div class="bh"><h2>Por temas</h2><a class="more" href="{u('noticias/')}">Toda la última hora</a></div><div class="cols3">{cols}</div></section>
 {ad('adsense_slot_list')}
-<div class="grid">
-<div>{term_html}</div>
-<div>{cta_box('Las alertas, en tu móvil al momento', 'Únete a ' + S['telegram_handle'] + ' y recibe cada noticia importante en cuanto pasa.')}</div>
-</div>
+<section class="b dic"><a class="word" href="{u(dic_path(w))}"><div class="L">{letra(w['l'], ROJO)}</div><div><h3>{w['l']} de {esc(w['t'][:1].lower() + w['t'][1:] if not w['t'][:2].isupper() and w['t'] not in ('Nasdaq', 'Letras del Tesoro') else w['t'])}</h3><p style="margin-top:8px">{esc(w['r'])}</p></div></a>
+<div class="abc"><h2>Invertir, de la A a la Z</h2>{abecedario(w['l'])}</div></section>
+<section class="b"><div class="bh"><h2>Haz tus cuentas</h2></div><div class="calcs">{calc_cards()}</div></section>
+<section class="b"><div class="bh"><h2>Empresas que seguimos</h2><a class="more" href="{u('empresa/')}">Ver todas</a></div><ul class="chips">{emp}</ul></section>
+<section class="b">{cta_box('Las noticias, en tu móvil', 'Únete a ' + S['telegram_handle'] + ' y te llegan en cuanto salen. Es gratis y no hay que dar ningún dato.', 'h2')}</section>
 </div>"""
-    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": S["name"], "url": absu(),
-           "inLanguage": "es-ES", "publisher": org()}]
-    page("", "AZ News · Noticias de bolsa, inversión y finanzas al momento",
-         "Alertas de bolsa, macroeconomía y geopolítica en cuanto pasan y un brief de mercados cada mañana. Explicado fácil y gratis en Telegram.",
-         body, jsonld=ld)
+    ld = [{"@type": "WebSite", "@id": absu("#web"), "name": S["name"], "alternateName": "AZ Inversión", "url": absu(), "inLanguage": "es-ES", "publisher": {"@id": absu("#org")}}, org()]
+    page("", "AZ News: noticias de bolsa y economía al momento",
+         "Noticias de bolsa, economía y empresas en español, contadas en un párrafo. Con diccionario de inversión y calculadoras.",
+         body, jsonld=ld, lastmod=news[0]["dt"].isoformat() if news else None)
 
 
 def build_legal():
     contacto = (f'escribiendo a <a href="mailto:{esc(S["email"])}">{esc(S["email"])}</a>' if S.get("email")
                 else f'a través del canal de Telegram <a href="{esc(S["telegram_url"])}">{esc(S["telegram_handle"])}</a>')
     nif = f", con NIF {esc(S['nif'])}" if S.get("nif") else ""
+    ads = bool(S.get("adsense_client"))
+    cookies = """<p>Este sitio muestra anuncios de Google AdSense. Google y sus socios usan cookies para mostrar anuncios y medir su rendimiento, y solo las usan para anuncios personalizados si das tu consentimiento en el aviso de cookies. Puedes cambiar tu elección cuando quieras desde ese aviso o en la <a href="https://adssettings.google.com" rel="noopener" target="_blank">configuración de anuncios de Google</a>. Más información en <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">cómo usa Google los datos de los sitios asociados</a>.</p>""" if ads else "<p>Ahora mismo esta web no usa cookies, ni propias ni de terceros. No hay anuncios ni herramientas de medición. Si eso cambia, lo contaremos aquí y te pediremos permiso antes.</p>"
     pages = {
-        "sobre/": ("Quiénes somos", "Qué es AZ News, cómo seleccionamos las noticias y quién está detrás.", f"""
-<p class="lead">{esc(S['name'])} cuenta lo que mueve los mercados de forma clara y rápida, para que cualquiera pueda entender qué pasa con su dinero sin leer diez periódicos.</p>
+        "sobre/": ("Quiénes somos y cómo trabajamos", "Qué es AZ News, cómo elegimos las noticias y qué parte hace la inteligencia artificial.", f"""
+<p>{esc(S['name'])} es el canal de noticias de AZ Consulting. Contamos lo que mueve los mercados para que cualquiera entienda qué pasa con su dinero, sin tener que leerse diez periódicos.</p>
 <h2>Cómo elegimos las noticias</h2>
-<p>Revisamos de forma continua las principales fuentes de información financiera y puntuamos cada noticia según su alcance, lo inesperada que es, su magnitud y su impacto inmediato en el mercado. Solo publicamos las que superan un listón alto, por eso hay días tranquilos con pocas alertas.</p>
-<h2>El brief diario</h2>
-<p>Cada mañana preparamos un resumen en 8 claves con la historia del día, un concepto de inversión explicado con ejemplos, el contexto que conviene conocer y los niveles de mercado a vigilar.</p>
-<h2>Quién está detrás</h2>
-<p>{esc(S['name'])} es un proyecto de {esc(S['titular'])}. Puedes seguirnos y escribirnos {contacto}.</p>
-<h2>Aviso importante</h2>
-<p>Todo el contenido es informativo y divulgativo. No es asesoramiento financiero ni una recomendación personalizada de inversión.</p>"""),
-        "aviso-legal/": ("Aviso legal", "Información legal del sitio web AZ News.", f"""
+<p>Un programa nuestro lee durante el día los titulares de medios económicos como CNBC, MarketWatch, Expansión, Cinco Días, Europa Press, Nikkei Asia o Investing. A cada noticia le pone una nota según a cuánto mercado afecta, lo inesperada que es, el tamaño de las cifras y si ya está moviendo precios. Solo pasan las que superan un listón alto.</p>
+<h2>Qué hace la inteligencia artificial</h2>
+<p>La selección y la redacción de las noticias son automáticas y las hace una inteligencia artificial a partir de lo que publican esos medios. Se publican sin que una persona las revise una por una. Hay filtros que comprueban monedas, récords y otros datos con la fuente, pero puede colarse algún error.</p>
+<p>El diccionario y las calculadoras también se han preparado con ayuda de inteligencia artificial, y sus cuentas están comprobadas.</p>
+<h2>Si ves un error</h2>
+<p>Dínoslo {contacto} y lo corregimos. Antes de tomar una decisión con tu dinero, contrasta el dato con la fuente original.</p>
+<h2>Lo que no hacemos</h2>
+<p>No damos asesoramiento financiero ni recomendamos comprar o vender nada. Todo lo que ves aquí es información general.</p>"""),
+        "aviso-legal/": ("Aviso legal", "Información legal de la web de AZ News.", f"""
 <p>En cumplimiento de la Ley 34/2002, de servicios de la sociedad de la información y de comercio electrónico (LSSI-CE), se informa de que este sitio web es titularidad de {esc(S['titular'])}{nif}. Contacto {contacto}.</p>
-<h2>Objeto</h2>
-<p>Este sitio ofrece noticias y contenidos divulgativos sobre economía, bolsa y finanzas. La información se publica con fines exclusivamente informativos.</p>
-<h2>Sin asesoramiento financiero</h2>
-<p>Nada de lo publicado constituye asesoramiento en materia de inversión, recomendación personalizada ni oferta o solicitud de compra o venta de instrumentos financieros. Las decisiones de inversión son responsabilidad de quien las toma. Las rentabilidades pasadas no garantizan rentabilidades futuras.</p>
-<h2>Exactitud de la información</h2>
-<p>Ponemos el máximo cuidado en contrastar los datos, pero pueden contener errores o quedar desactualizados. No nos hacemos responsables de las decisiones tomadas a partir de ellos.</p>
-<h2>Propiedad intelectual</h2>
-<p>Los textos y las tarjetas gráficas de {esc(S['name'])} son de elaboración propia. Las marcas y nombres de empresas citados pertenecen a sus titulares.</p>
-<h2>Enlaces</h2>
-<p>Este sitio puede enlazar a páginas de terceros, sobre cuyos contenidos no tenemos control.</p>"""),
-        "privacidad/": ("Privacidad y cookies", "Cómo trata AZ News tus datos y qué cookies se usan.", f"""
-<p>Responsable del tratamiento {esc(S['titular'])}{nif}. Contacto {contacto}.</p>
-<h2>Qué datos tratamos</h2>
-<p>No pedimos registro ni recogemos formularios. El alojamiento (GitHub Pages) registra datos técnicos de las visitas, como la dirección IP, por motivos de seguridad.</p>
-<h2>Cookies y publicidad</h2>
-<p>Este sitio puede mostrar anuncios de Google AdSense. Google y sus socios usan cookies para mostrar anuncios y medir su rendimiento, y solo las usan para anuncios personalizados si das tu consentimiento en el aviso de cookies. Puedes cambiar tu elección en cualquier momento desde ese aviso o en la <a href="https://adssettings.google.com" rel="noopener" target="_blank">configuración de anuncios de Google</a>. Más información en <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">cómo usa Google los datos de los sitios asociados</a>.</p>
-<p>Las tipografías se cargan desde Google Fonts.</p>
-<h2>Telegram</h2>
-<p>Al unirte al canal de Telegram, el tratamiento de tus datos se rige por la política de privacidad de Telegram.</p>
-<h2>Tus derechos</h2>
-<p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad {contacto}, y reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>"""),
+<h2>Objeto</h2><p>Este sitio ofrece noticias y contenidos divulgativos sobre economía, bolsa y finanzas, con fines exclusivamente informativos.</p>
+<h2>Sin asesoramiento financiero</h2><p>Nada de lo publicado constituye asesoramiento en materia de inversión, recomendación personalizada ni oferta o solicitud de compra o venta de instrumentos financieros. Las decisiones de inversión son responsabilidad de quien las toma. Las rentabilidades pasadas no garantizan rentabilidades futuras.</p>
+<h2>Exactitud de la información</h2><p>Las noticias se redactan de forma automática a partir de otros medios y pueden contener errores o quedar desactualizadas. Contrasta los datos con la fuente original antes de usarlos.</p>
+<h2>Propiedad intelectual</h2><p>El diseño, los textos y los gráficos de {esc(S['name'])} son de elaboración propia. Las marcas y nombres de empresas citados pertenecen a sus titulares. La tipografía es Barlow, con licencia SIL Open Font.</p>
+<h2>Enlaces</h2><p>Este sitio puede enlazar a páginas de terceros, sobre cuyos contenidos no tenemos control.</p>"""),
+        "privacidad/": ("Privacidad y cookies", "Qué datos trata AZ News y qué cookies usa.", f"""
+<p>Responsable del tratamiento, {esc(S['titular'])}{nif}. Contacto {contacto}.</p>
+<h2>Qué datos tratamos</h2><p>No pedimos registro ni tenemos formularios que envíen datos. Lo que escribes en las calculadoras no sale de tu dispositivo. El alojamiento, GitHub Pages, registra datos técnicos de las visitas, como la dirección IP, por seguridad.</p>
+<h2>Cookies</h2>{cookies}
+<h2>Telegram</h2><p>Si te unes al canal, el tratamiento de tus datos se rige por la política de privacidad de Telegram.</p>
+<h2>Tus derechos</h2><p>Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad {contacto}, y reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>"""),
     }
-    for path, (title, desc, html_body) in pages.items():
-        body = f'<div class="wrap narrow"><header class="page-head"><h1>{esc(title)}</h1></header><div class="legal body">{html_body}</div></div>'
-        page(path, title, desc, body)
-    body = (f'<div class="wrap narrow"><header class="page-head"><h1>Esta página no existe</h1>'
-            f'<p>Puede que la noticia se haya movido. Vuelve a la <a href="{u()}">portada</a> o mira la <a href="{u("noticias/")}">última hora</a>.</p></header></div>')
-    page("404.html", "Página no encontrada", "Esta página no existe.", body, noindex=True)
+    for path, (title, desc, h) in pages.items():
+        page(path, title, desc, f'<div class="w n"><header class="ph"><h1>{esc(title)}</h1></header><div class="body txt">{h}</div></div>',
+             noindex=path != "sobre/", jsonld=[org()])
+    page("404.html", "Página no encontrada", "Esta página no existe.",
+         f'<div class="w n"><header class="ph"><h1>Esta página no existe</h1><p>Puede que la dirección esté mal escrita o que hayamos quitado la noticia.</p></header><p><a class="btn" href="{u()}">Ir a la portada</a></p><section class="b">{abecedario()}</section></div>', noindex=True)
 
 
-def build_feeds(news, briefs, terms):
-    urls = [("", None), ("noticias/", None), ("brief/", None), ("glosario/", None), ("sobre/", None)]
-    urls += [(n["path"], n["dt"].date().isoformat()) for n in news]
-    urls += [(b["path"], b["date"]) for b in briefs]
-    urls += [(t["path"], t["brief"]["date"]) for t in terms]
-    days = sorted({n["dt"].date() for n in news}, reverse=True)
-    urls += [(f"noticias/{d:%Y/%m/%d}/", d.isoformat()) for d in days]
-    urls += [(f"categoria/{slugify(c)}/", None) for c in CATS if any(n["category"] == c for n in news)]
+def redirige(vieja, nueva):
+    """Direcciones antiguas que ya no existen."""
+    write(os.path.join(vieja, "index.html"), f'<!doctype html><html lang="es"><meta charset="utf-8"><title>Redirigiendo</title><meta name="robots" content="noindex"><link rel="canonical" href="{absu(nueva)}"><meta http-equiv="refresh" content="0;url={u(nueva)}"><a href="{u(nueva)}">Seguir</a>')
+
+
+def build_feeds(news, briefs):
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for path, lastmod in urls:
+    for path, lastmod in indexables:
         sm.append(f"<url><loc>{esc(absu(path))}</loc>" + (f"<lastmod>{lastmod}</lastmod>" if lastmod else "") + "</url>")
-    sm.append("</urlset>")
-    write("sitemap.xml", "\n".join(sm) + "\n")
+    write("sitemap.xml", "\n".join(sm + ["</urlset>"]) + "\n")
 
-    items = [(n["dt"], n["clean_title"], n["path"], n["desc"]) for n in news[:40]]
-    items += [(dt.datetime.combine(b["d"], dt.time(8), TZ), b["title"], b["path"], b["desc"]) for b in briefs[:10]]
-    items.sort(key=lambda x: x[0], reverse=True)
-    rss = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0"><channel>',
-           f"<title>{esc(S['name'])}</title><link>{absu()}</link><description>{esc(S['tagline'])}</description><language>es-es</language>"]
-    for d, title, path, desc in items[:50]:
-        rss.append(f"<item><title>{esc(title)}</title><link>{absu(path)}</link><guid>{absu(path)}</guid>"
-                   f"<pubDate>{d.strftime('%a, %d %b %Y %H:%M:%S %z')}</pubDate><description>{esc(desc)}</description></item>")
-    rss.append("</channel></rss>")
-    write("feed.xml", "\n".join(rss) + "\n")
+    rss = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>',
+           f"<title>{esc(S['name'])}</title><link>{absu()}</link><description>{esc(S['tagline'])}</description><language>es-es</language>"
+           f'<atom:link href="{absu("feed.xml")}" rel="self" type="application/rss+xml"/>']
+    for n in news[:40]:
+        rss.append(f"<item><title>{esc(n['clean_title'])}</title><link>{absu(n['path'])}</link><guid>{absu(n['path'])}</guid>"
+                   f"<pubDate>{format_datetime(n['dt'])}</pubDate><description>{esc(n['desc'])}</description></item>")
+    write("feed.xml", "\n".join(rss + ["</channel></rss>"]) + "\n")
     write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {absu('sitemap.xml')}\n")
     if S.get("adsense_client"):
-        pub = S["adsense_client"].replace("ca-", "")
-        write("ads.txt", f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n")
+        write("ads.txt", f"google.com, {S['adsense_client'].replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n")
     write(".nojekyll", "")
     if S.get("custom_domain"):
         write("CNAME", S["custom_domain"].strip("/") + "\n")
@@ -839,21 +1048,35 @@ def prune():
             os.rmdir(dirpath)
 
 
+EMP_OK, CSS_V = [], ""
+
+
 def main():
+    global EMP_OK, CSS_V
     os.makedirs(OUT, exist_ok=True)
-    news = load_news()
-    briefs = load_briefs()
+    h = hashlib.sha1()
+    for f in ("style.css", "calc.js"):
+        with open(os.path.join(WEB, "static", f), "rb") as fh:
+            h.update(fh.read())
+    CSS_V = h.hexdigest()[:8]
+    news, briefs = load_news(), load_briefs()
     terms = glossary_from(briefs)
+    cuenta = {t: sum(t in n["emp"] for n in news) for t in EMPRESAS}
+    EMP_OK = sorted((t for t in EMPRESAS if cuenta[t] >= MIN_EMPRESA), key=lambda t: -cuenta[t])
     build_assets()
-    build_home(news, briefs, terms)
-    build_news_pages(news)
+    build_home(news, briefs)
     build_news_lists(news, briefs)
+    build_companies(news)
+    build_dictionary(terms, news)
+    build_calcs()
     build_briefs(briefs, terms)
-    build_glossary(terms)
+    build_old_terms(terms)
+    build_news_pages(news, None)
     build_legal()
-    build_feeds(news, briefs, terms)
+    redirige("glosario/", "diccionario/")
+    build_feeds(news, briefs)
     prune()
-    print(f"web: {len(news)} noticias, {len(briefs)} briefs, {len(terms)} conceptos, {len(written)} ficheros")
+    print(f"web: {len(news)} noticias, {len(EMP_OK)} empresas, {len(briefs)} resúmenes, {len(indexables)} páginas para Google, {len(written)} ficheros")
 
 
 if __name__ == "__main__":
