@@ -4183,16 +4183,35 @@
   "87b24580cf44b74d": 1798656345.5179644,
   "966ade3efa5e3378": 1798656345.5179644,
   "5a94715467355068": 1798656345.5179644,
-  "bad1b1b266bb2e6b": 1798656345.5179644
+  "bad1b1b266bb2e6b": 1798656345.5179644,
+  "14e382dc12dd61cb": 1798657269.8324487,
+  "ecf19b4fe077540e": 1798657269.8324487,
+  "e92e8cb65bc39d9d": 1798657269.8324487,
+  "fd1d1844dea57d52": 1798657269.8324487,
+  "1e6f24880bc6d4be": 1798657269.8324487,
+  "5f6a553fe480f6ab": 1798657269.8324487,
+  "b0489de5445bfa5c": 1798657269.8324487,
+  "d6067efe62e4feac": 1798657269.8324487,
+  "453c55d259332c9a": 1798657269.8324487,
+  "3e9029ff073bd811": 1798657269.8324487,
+  "78ca192b0671c28e": 1798657269.8324487,
+  "9bca66584c0f5ee2": 1798657269.8324487,
+  "6403b4b9093b099e": 1798657269.8324487,
+  "47714db8b01d4bc9": 1798657269.8324487,
+  "7bae974e7e28fe21": 1798657269.8324487,
+  "4ec74f3ce3d36d73": 1798657269.8324487,
+  "88ad898a28e00d11": 1798657269.8324487,
+  "d01b9885c2795b91": 1798657269.8324487,
+  "87da0cecb09825c4": 1798657269.8324487,
+  "6e927eb3bffd5890": 1798657269.8324487,
+  "aca3f117d2dbc955": 1798657269.8324487,
+  "de69c82effbea373": 1798657269.8324487,
+  "e3e174970bc38d48": 1798657269.8324487,
+  "56d6fb6a313dab6b": 1798657269.8324487,
+  "31f3d4fa4e5b5abb": 1798657269.8324487,
+  "22766c5aa90bebda": 1798657269.8324487
  },
  "posted": [
-  {
-   "d": "2026-11-08",
-   "t": 1794149092,
-   "c": "empresas",
-   "tema": "nvidia ceo investigacion congreso espionaje",
-   "title": "$NVDA el Congreso de EE. UU. investiga al consejero delegado Jensen Huang por sus supuestos lazos con el espionaje chino"
-  },
   {
    "d": "2026-11-08",
    "t": 1794151007,
@@ -5744,6 +5763,16 @@
    "c": "mercados",
    "tema": "wall street caida minutas fed",
    "title": "📉 Wall Street cae con fuerza y el Dow pierde 400 puntos a la espera de las minutas de la Fed"
+  },
+  {
+   "d": "2026-12-30",
+   "t": 1798657282,
+   "c": "empresas",
+   "tema": "amper contrato nueva york transporte",
+   "title": "$AMP cierra su quinto contrato en dos semanas con un acuerdo de 30,5 millones de dólares en Estados Unidos",
+   "cartera": [
+    "AMP"
+   ]
   }
  ],
  "calls": {
@@ -5757,7 +5786,7 @@
    "gemini-3.1-flash-lite": 3
   },
   "2026-12-30": {
-   "gemini-3.5-flash-lite": 52,
+   "gemini-3.5-flash-lite": 53,
    "gemini-3.8-flash": 22,
    "gemini-3.1-flash-lite": 4
   }
@@ -5771,11 +5800,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798656351.2433653,
+ "last_call": 1798657276.8119245,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798656345.5179644,
+ "ultima_valoracion": 1798657269.8324487,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
