@@ -3473,16 +3473,46 @@
   "b1730c241ae55dcb": 1798640144.4196942,
   "bf76459b3b3a006d": 1798640144.4196942,
   "90a1f79ad4aa7891": 1798640144.4196942,
-  "tg:InvestmentNewsEsp/34096": 1798640144.4196942
+  "tg:InvestmentNewsEsp/34096": 1798640144.4196942,
+  "2bcf9a7fe2720060": 1798641064.291677,
+  "1c3d25db003d7ad6": 1798641064.291677,
+  "f8406e145339d434": 1798641064.291677,
+  "f48a5752be9312f1": 1798641064.291677,
+  "698fd14fd3baf9b3": 1798641064.291677,
+  "a127f8c3197686dd": 1798641064.291677,
+  "8aab100979833bab": 1798641064.291677,
+  "8dc721a23b1d1067": 1798641064.291677,
+  "36e91c0fff2579b6": 1798641064.291677,
+  "bce47cca93665342": 1798641064.291677,
+  "8bfd90259a2fb933": 1798641064.291677,
+  "270dd4c6fcb93c49": 1798641064.291677,
+  "4f6c1e8e390d4353": 1798641064.291677,
+  "6c3503ac74bf5a11": 1798641064.291677,
+  "3dc9b7cda100c33f": 1798641064.291677,
+  "3685cf87336c84c6": 1798641064.291677,
+  "861ed061933912ec": 1798641064.291677,
+  "989d6bdff0358a97": 1798641064.291677,
+  "3788dc18a770a0f6": 1798641064.291677,
+  "1635d5f474eed8f8": 1798641064.291677,
+  "1b256f547bb64c03": 1798641064.291677,
+  "3a5debcacb5e8e89": 1798641064.291677,
+  "263101f49dcb0d52": 1798641064.291677,
+  "80b0c0198071bf86": 1798641064.291677,
+  "e782ccc0f38b648b": 1798641064.291677,
+  "ddf82dc3cdc295ae": 1798641064.291677,
+  "4854d22b94057115": 1798641064.291677,
+  "5bc4a610eefc4103": 1798641064.291677,
+  "d8e3fbdfb689a388": 1798641064.291677,
+  "214ea766c8a23c30": 1798641064.291677,
+  "1397f2fc8535e801": 1798641064.291677,
+  "d5270bd81cf4709a": 1798641064.291677,
+  "6bb51d3205d95f01": 1798641064.291677,
+  "2222584c60d8528c": 1798641064.291677,
+  "10b4f9455df2bb8d": 1798641064.291677,
+  "e20c7efbaee5c421": 1798641064.291677,
+  "5214fbfbb445d708": 1798641064.291677
  },
  "posted": [
-  {
-   "d": "2026-11-07",
-   "t": 1794066323,
-   "c": "geopolitica",
-   "tema": "rusia ucrania ataques energia kiev",
-   "title": "🇺🇦 Rusia bombardea instalaciones energéticas alrededor de Kiev y daña un puente clave"
-  },
   {
    "d": "2026-11-07",
    "t": 1794072432,
@@ -5028,6 +5058,13 @@
    "c": "geopolitica",
    "tema": "trump aranceles canada suspension",
    "title": "🇺🇸 Trump suspende los aranceles del 50% a Canadá tras avanzar las negociaciones comerciales"
+  },
+  {
+   "d": "2026-12-30",
+   "t": 1798641083,
+   "c": "empresas",
+   "tema": "smbc yes bank inversion",
+   "title": "🇯🇵 SMBC invertirá hasta 5.700 millones de dólares para tomar una gran participación en el banco indio Yes Bank"
   }
  ],
  "calls": {
@@ -5041,7 +5078,7 @@
    "gemini-3.1-flash-lite": 3
   },
   "2026-12-30": {
-   "gemini-3.5-flash-lite": 31,
+   "gemini-3.5-flash-lite": 32,
    "gemini-3.8-flash": 22,
    "gemini-3.1-flash-lite": 3
   }
@@ -5055,11 +5092,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798640148.5008552,
+ "last_call": 1798641077.4618497,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798640144.4196942,
+ "ultima_valoracion": 1798641064.291677,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
