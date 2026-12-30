@@ -3188,16 +3188,37 @@
   "75227a73251eefbc": 1798634742.1310089,
   "944076074ac23f7b": 1798634742.1310089,
   "3694781d2b1611ce": 1798634742.1310089,
-  "f105a199ebb3f774": 1798634742.1310089
+  "f105a199ebb3f774": 1798634742.1310089,
+  "5a76df92e2114fba": 1798635669.1670275,
+  "c00c36b1e436b0cc": 1798635669.1670275,
+  "c937cf49af2019ab": 1798635669.1670275,
+  "611cf25b8035a1ff": 1798635669.1670275,
+  "4c88bdff3219dcca": 1798635669.1670275,
+  "bbd0d4ebefbc9e1a": 1798635669.1670275,
+  "59b4a78de4f2927b": 1798635669.1670275,
+  "66b34a63a6dd8700": 1798635669.1670275,
+  "98a98d6d729ae4bc": 1798635669.1670275,
+  "49aa41cb7e51cfe3": 1798635669.1670275,
+  "ca28bf3c197972d5": 1798635669.1670275,
+  "c5e368c9517d8027": 1798635669.1670275,
+  "19266495dfdc5de9": 1798635669.1670275,
+  "1d90e531e1c2344b": 1798635669.1670275,
+  "21fc0b8280e305fc": 1798635669.1670275,
+  "26eb19894a62e8a1": 1798635669.1670275,
+  "3d75335fecbf4b81": 1798635669.1670275,
+  "a9f75a46d2c3cf33": 1798635669.1670275,
+  "c5e9f57f15fd60b5": 1798635669.1670275,
+  "174cde150110e9fd": 1798635669.1670275,
+  "ce6556721156107e": 1798635669.1670275,
+  "f4953c813288074b": 1798635669.1670275,
+  "d75916071c3b88f4": 1798635669.1670275,
+  "e186cd2bfbc84f86": 1798635669.1670275,
+  "7638e509beb7acce": 1798635669.1670275,
+  "98102cbf7fd75efb": 1798635669.1670275,
+  "f297147c41dfc549": 1798635669.1670275,
+  "5345139e44acf3b5": 1798635669.1670275
  },
  "posted": [
-  {
-   "d": "2026-11-07",
-   "t": 1794052815,
-   "c": "geopolitica",
-   "tema": "estrecho ormuz mina petrolero",
-   "title": "⚓ Un petrolero se incendia en el estrecho de Ormuz tras chocar con una mina naval"
-  },
   {
    "d": "2026-11-07",
    "t": 1794058295,
@@ -4743,6 +4764,13 @@
    "c": "empresas",
    "tema": "espana gigafactoria ia proyecto",
    "title": "🇪🇸 España oficializa su candidatura para acoger una gigafactoría de IA con 5.000 millones de inversión"
+  },
+  {
+   "d": "2026-12-30",
+   "t": 1798635705,
+   "c": "empresas",
+   "tema": "nrg inversion gas centro datos ia",
+   "title": "NRG invertirá 3.200 millones en una planta de gas en Texas para un centro de datos de IA"
   }
  ],
  "calls": {
@@ -4756,7 +4784,7 @@
    "gemini-3.1-flash-lite": 3
   },
   "2026-12-30": {
-   "gemini-3.5-flash-lite": 21,
+   "gemini-3.5-flash-lite": 23,
    "gemini-3.8-flash": 22,
    "gemini-3.1-flash-lite": 3
   }
@@ -4770,11 +4798,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798634774.604249,
+ "last_call": 1798635699.8765,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798634742.1310089,
+ "ultima_valoracion": 1798635669.1670275,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
