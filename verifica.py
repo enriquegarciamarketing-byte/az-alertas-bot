@@ -14,6 +14,8 @@ SIEMPRE = r"(?:en|de)\s+(?:toda\s+)?(?:la|su)\s+historia"
 # «primera vez desde agosto», «primera vez en cinco años»: es relativa, no absoluta
 RELATIVA = r"\s+(?:desde\b|en\s+(?:los\s+|las\s+)?(?:últim\w+\s+)?(?:casi\s+|más\s+de\s+)?(?:\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|varios|muchos|años|meses|décadas)\b)"
 
+COLA = r"(?:(?!\s+(?:tras|ante|por|y|al|con|gracias|después|mientras|en\s+plen\w)\b)[^,.*])*"   # hasta donde llega «desde agosto»
+
 F_VEZ = r"first[\s-]time|for the first|primera\s+vez|\bfirst\b|\bprimer[oa]?\b"
 F_VEZ_REL = r"(?:first[\s-]time|for the first time|\bfirst\b[^.]{0,40}?|primera\s+vez)\s+(?:since|desde|in\s+(?:over\s+|more than\s+|nearly\s+|almost\s+)?(?:\d+|a|two|three|four|five|six|seven|eight|nine|ten|\w+teen|twenty|years|months|decades)\b|en\s+(?:\d+|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|años|meses))"
 F_SIEMPRE = r"\bever\b|\bhistory\b|all[\s-]time|\bhistoria\b|históric|\bnever\b|\bnunca\b|unprecedented|sin precedentes"
@@ -45,7 +47,7 @@ def _record_sin_respaldo(frase, fuente):
 
 def _sin_vez(frase):
     """Quita «por primera vez (en la historia)» cuando va suelto y la frase sigue entera sin ello."""
-    return re.sub(r",?\s+por\s+primera\s+vez(?:\s+" + SIEMPRE + r"|" + RELATIVA + r"[^,.]*)?(?=[\s,.]|$)", "", frase,
+    return re.sub(r",?\s+por\s+primera\s+vez(?:\s+" + SIEMPRE + r"|" + RELATIVA + COLA + r")?(?!\s+" + SIEMPRE + r")(?!\w)", "", frase,
                   flags=re.I)
 
 
