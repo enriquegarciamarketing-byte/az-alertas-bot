@@ -4519,19 +4519,28 @@
   "efa454b7f63a1562": 1798663560.1397667,
   "fe03c1b1bf4844c0": 1798663560.1397667,
   "33c82483b1e53b3d": 1798663560.1397667,
-  "bc7fd1ec736fdbbc": 1798663560.1397667
+  "bc7fd1ec736fdbbc": 1798663560.1397667,
+  "7878fd1c122bae9d": 1798664471.6040416,
+  "d30895d708b7c76f": 1798664471.6040416,
+  "558959ec242168d3": 1798664471.6040416,
+  "eaf07ea4254c1701": 1798664471.6040416,
+  "89925e19db076bc9": 1798664471.6040416,
+  "12ce9814755eb232": 1798664471.6040416,
+  "b46e3133196d1d62": 1798664471.6040416,
+  "c858265a8d180c93": 1798664471.6040416,
+  "d1fa237128d6a757": 1798664471.6040416,
+  "724173bd1500cf3e": 1798664471.6040416,
+  "25896d30acbfed7b": 1798664471.6040416,
+  "373fcf636a36eede": 1798664471.6040416,
+  "3c1ff66fbd9002f6": 1798664471.6040416,
+  "a4936ef1694bca8c": 1798664471.6040416,
+  "5d397ba8c33e887f": 1798664471.6040416,
+  "fc37281a2fbfb5ff": 1798664471.6040416,
+  "6538f16e79518431": 1798664471.6040416,
+  "217b68ef14390e49": 1798664471.6040416,
+  "1c00832c1879b664": 1798664471.6040416
  },
  "posted": [
-  {
-   "d": "2026-11-08",
-   "t": 1794163654,
-   "c": "empresas",
-   "tema": "alibaba singles day qwenwork ventas",
-   "title": "$BABA vende cerca de 100.000 planes mensuales de QwenWork en media hora durante el Singles Day",
-   "cartera": [
-    "BABA"
-   ]
-  },
   {
    "d": "2026-11-08",
    "t": 1794166124,
@@ -6080,6 +6089,13 @@
    "c": "bancos_centrales",
    "tema": "fed actas tipos inflacion",
    "title": "🏦 Las actas de la Fed señalan posibles nuevas subidas de tipos ante una inflación persistente"
+  },
+  {
+   "d": "2026-12-30",
+   "t": 1798664482,
+   "c": "geopolitica",
+   "tema": "trump iran reunion seguridad gabinete",
+   "title": "🇺🇸 Donald Trump convoca una reunión urgente de gabinete y seguridad ante la tensión con Irán"
   }
  ],
  "calls": {
@@ -6093,7 +6109,7 @@
    "gemini-3.1-flash-lite": 3
   },
   "2026-12-30": {
-   "gemini-3.5-flash-lite": 61,
+   "gemini-3.5-flash-lite": 62,
    "gemini-3.8-flash": 22,
    "gemini-3.1-flash-lite": 4
   }
@@ -6107,11 +6123,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798663562.8781638,
+ "last_call": 1798664477.1170063,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798663560.1397667,
+ "ultima_valoracion": 1798664471.6040416,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
