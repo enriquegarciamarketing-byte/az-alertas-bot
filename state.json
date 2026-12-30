@@ -2281,16 +2281,39 @@
   "c4f299c98a5a4561": 1798614961.5542002,
   "51c009be420e0676": 1798614961.5542002,
   "176ffcec0f064278": 1798614961.5542002,
-  "c70c80c64d404ddd": 1798614961.5542002
+  "c70c80c64d404ddd": 1798614961.5542002,
+  "357e7a0979bc3276": 1798615858.4411495,
+  "e298d22316730e1d": 1798615858.4411495,
+  "d10245a436cb2ffd": 1798615858.4411495,
+  "31c428572cb028e6": 1798615858.4411495,
+  "42da0d349991fb49": 1798615858.4411495,
+  "d52d963f025b7f73": 1798615858.4411495,
+  "2d604f30fb37a48c": 1798615858.4411495,
+  "fb3a4f5d8be85a5c": 1798615858.4411495,
+  "5188c4fe5e66c7c7": 1798615858.4411495,
+  "542ef6abe0ecd8cb": 1798615858.4411495,
+  "8e165f58936b4893": 1798615858.4411495,
+  "85ef2fb8aa4e99f0": 1798615858.4411495,
+  "886aeb92be8266f5": 1798615858.4411495,
+  "664b12f09ea6410f": 1798615858.4411495,
+  "537578e63b9990c8": 1798615858.4411495,
+  "afd5db11963be665": 1798615858.4411495,
+  "ecd628d041fa69b7": 1798615858.4411495,
+  "a2bb4233d086fa76": 1798615858.4411495,
+  "1c48198c563cb5da": 1798615858.4411495,
+  "89cb6178bf6d44da": 1798615858.4411495,
+  "fd48d327488dda8c": 1798615858.4411495,
+  "76e483bf30e1a2f5": 1798615858.4411495,
+  "f208a426110d7d1f": 1798615858.4411495,
+  "b48b254683868bd9": 1798615858.4411495,
+  "8272e67c31eca746": 1798615858.4411495,
+  "9822eaad34a5f5c7": 1798615858.4411495,
+  "8887ba18c62233d0": 1798615858.4411495,
+  "ac120305e298d93c": 1798615858.4411495,
+  "7e357d7c1ef3157f": 1798615858.4411495,
+  "0662310bd0a95a0e": 1798615858.4411495
  },
  "posted": [
-  {
-   "d": "2026-11-06",
-   "t": 1793993019,
-   "c": "geopolitica",
-   "tema": "trump nombramiento stephen miller",
-   "title": "🇺🇸 Trump nombra a Stephen Miller nuevo jefe de gabinete de la Casa Blanca"
-  },
   {
    "d": "2026-11-06",
    "t": 1793995727,
@@ -3839,6 +3862,13 @@
    "c": "cripto",
    "tema": "bitcoin bajada tesoro rendimientos",
    "title": "₿ Bitcoin cae con fuerza mientras los rendimientos de la deuda estadounidense superan el 5%"
+  },
+  {
+   "d": "2026-12-30",
+   "t": 1798615881,
+   "c": "macro",
+   "tema": "tierras raras tension comercial china",
+   "title": "📊 Las tierras raras se disparan en Wall Street ante el riesgo de nuevas restricciones comerciales"
   }
  ],
  "calls": {
@@ -3852,8 +3882,8 @@
   },
   "2026-12-29": {
    "gemini-3.8-flash": 15,
-   "gemini-3.5-flash-lite": 49,
-   "gemini-3.1-flash-lite": 2
+   "gemini-3.5-flash-lite": 50,
+   "gemini-3.1-flash-lite": 3
   }
  },
  "exhausted": {
@@ -3863,11 +3893,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798614964.90734,
+ "last_call": 1798615867.0317175,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798614961.5542002,
+ "ultima_valoracion": 1798615858.4411495,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
