@@ -7183,16 +7183,25 @@
   "ce07eb58040e893b": 1798743159.0273457,
   "651786be0dcf9f4d": 1798743159.0273457,
   "3bb78e73681c2391": 1798743159.0273457,
-  "e42ffb8981a47e44": 1798743159.0273457
+  "e42ffb8981a47e44": 1798743159.0273457,
+  "0bb49934555665f7": 1798743689.1133957,
+  "4498f0ed514ae2b0": 1798743689.1133957,
+  "9ad05dbef572b28d": 1798743689.1133957,
+  "d7eb908cd320b4d0": 1798743689.1133957,
+  "0e0a684e08e5df4f": 1798743689.1133957,
+  "55b6d9fa17ecd2f7": 1798743689.1133957,
+  "cb341fcb02769ecf": 1798743689.1133957,
+  "2f33f4158aa83fb1": 1798743689.1133957,
+  "ef024a89a552f9c9": 1798743689.1133957,
+  "c43910883309c504": 1798743689.1133957,
+  "df596b6363c69e0f": 1798743689.1133957,
+  "07ec5131f38bce35": 1798743689.1133957,
+  "ce5760fba6ae5e7d": 1798743689.1133957,
+  "c393c60fac90e15d": 1798743689.1133957,
+  "8dfdc07429071077": 1798743689.1133957,
+  "b0529ae82ce561a7": 1798743689.1133957
  },
  "posted": [
-  {
-   "d": "2026-11-09",
-   "t": 1794252228,
-   "c": "geopolitica",
-   "tema": "francia iran ciberataque supermercados",
-   "title": "🇫🇷 Francia acusa a Irán de estar detrás de un ciberataque masivo contra los sistemas de refrigeración de supermercados"
-  },
   {
    "d": "2026-11-09",
    "t": 1794260556,
@@ -8738,6 +8747,13 @@
    "c": "mercados",
    "tema": "ibex bolsa espana cierre 2026",
    "title": "🇪🇸 La bolsa española cierra 2026 con una subida anual del 12,8% en un año marcado por la geopolítica"
+  },
+  {
+   "d": "2026-12-31",
+   "t": 1798743699,
+   "c": "bancos_centrales",
+   "tema": "fed tipos futuros subidas inflacion",
+   "title": "🏦 Los futuros de la Fed ya descuentan tres subidas de tipos hasta junio por el shock del petróleo"
   }
  ],
  "calls": {
@@ -8753,7 +8769,7 @@
   },
   "2026-12-31": {
    "gemini-3.8-flash": 23,
-   "gemini-3.5-flash-lite": 40
+   "gemini-3.5-flash-lite": 41
   }
  },
  "exhausted": {
@@ -8767,11 +8783,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798743189.338059,
+ "last_call": 1798743693.5165389,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798743159.0273457,
+ "ultima_valoracion": 1798743689.1133957,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
