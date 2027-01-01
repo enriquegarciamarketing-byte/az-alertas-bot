@@ -9260,19 +9260,23 @@
   "044fbe0c7aac81ca": 1798814738.001602,
   "c97d8ee4ebe61a35": 1798814738.001602,
   "7aa411f244d3c736": 1798814738.001602,
-  "43b005b8fcb45c2d": 1798814738.001602
+  "43b005b8fcb45c2d": 1798814738.001602,
+  "553c9ce5e755218b": 1798815664.035976,
+  "a42ef08063c84249": 1798815664.035976,
+  "0cf264628aa25b91": 1798815664.035976,
+  "6ee61063f5fe096c": 1798815664.035976,
+  "532ae329b3a09cfa": 1798815664.035976,
+  "3b4f65e6f55e0d74": 1798815664.035976,
+  "7f6e81f4357042ee": 1798815664.035976,
+  "4bc30fcbc3cbc807": 1798815664.035976,
+  "81038c9a8bb473d9": 1798815664.035976,
+  "4ea3ffb3c113e8c3": 1798815664.035976,
+  "9236fe4e297145c9": 1798815664.035976,
+  "8e999b2e88b486e1": 1798815664.035976,
+  "724674810179d1ff": 1798815664.035976,
+  "fbc7e3ed24b8a35a": 1798815664.035976
  },
  "posted": [
-  {
-   "d": "2026-11-10",
-   "t": 1794320225,
-   "c": "empresas",
-   "tema": "alibaba opv t-head hong kong",
-   "title": "$BABA propone la escisión y salida a Bolsa de su unidad de chips T-Head en Hong Kong",
-   "cartera": [
-    "BABA"
-   ]
-  },
   {
    "d": "2026-11-10",
    "t": 1794336958,
@@ -10821,6 +10825,13 @@
    "c": "geopolitica",
    "tema": "eeuu prohibicion chips china ley",
    "title": "🇺🇸 Las nuevas restricciones de EE. UU. a la exportación de chips a China avanzan hacia ley"
+  },
+  {
+   "d": "2027-01-01",
+   "t": 1798815677,
+   "c": "empresas",
+   "tema": "espana servicio universal telecomunicaciones telefonica",
+   "title": "🇪🇸 El servicio universal de internet multiplica por diez su velocidad y termina con el monopolio de Telefónica"
   }
  ],
  "calls": {
@@ -10836,7 +10847,7 @@
   },
   "2027-01-01": {
    "gemini-3.8-flash": 19,
-   "gemini-3.5-flash-lite": 24
+   "gemini-3.5-flash-lite": 25
   }
  },
  "exhausted": {
@@ -10850,11 +10861,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798814743.4545481,
+ "last_call": 1798815669.5295053,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798814738.001602,
+ "ultima_valoracion": 1798815664.035976,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",

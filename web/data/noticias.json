@@ -4102,5 +4102,13 @@
   "category": "geopolitica",
   "title": "🇺🇸 Las nuevas restricciones de EE. UU. a la exportación de chips a China avanzan hacia ley",
   "body": "La normativa endurece el control tecnológico y busca limitar el desarrollo avanzado del sector en el país asiático. El movimiento amenaza con reavivar las tensiones comerciales bilaterales y afecta directamente a las cadenas de suministro globales de semiconductores."
+ },
+ {
+  "id": "80bc14804a",
+  "ts": 1798815677,
+  "date": "2027-01-01",
+  "category": "empresas",
+  "title": "🇪🇸 El servicio universal de internet multiplica por diez su velocidad y termina con el monopolio de Telefónica",
+  "body": "La nueva normativa que entra en vigor este 1 de enero eleva el estándar básico de banda ancha desde los 10 hasta los **100 Mbps** y reparte las obligaciones de cobertura entre los operadores con red. Con este cambio, la compañía deja de ser la única designada por el Estado para prestar esta cobertura, un rol que asumía de forma ininterrumpida desde el año 1998, mientras se mantiene sin cambios el abono social."
  }
 ]
