@@ -9116,16 +9116,46 @@
   "f1fe254f6b333198": 1798811138.2149398,
   "8b5c2f7b4d7f2845": 1798811138.2149398,
   "ba0c6ba942ebb227": 1798811138.2149398,
-  "d08aad0722f46a83": 1798811138.2149398
+  "d08aad0722f46a83": 1798811138.2149398,
+  "e36fb2cbecf6f168": 1798812057.8299627,
+  "8da1cacda7868df0": 1798812057.8299627,
+  "c972a9a16a444b9b": 1798812057.8299627,
+  "f19e581842182939": 1798812057.8299627,
+  "70a4824c0e96483b": 1798812057.8299627,
+  "8cd258b1f0286f65": 1798812057.8299627,
+  "e1547eb2ce01133f": 1798812057.8299627,
+  "6b71de41c1bee18d": 1798812057.8299627,
+  "3d0eba565458b108": 1798812057.8299627,
+  "e934b058835c883d": 1798812057.8299627,
+  "f3d78a2af9d58b7b": 1798812057.8299627,
+  "a29a9e77c6a2fc84": 1798812057.8299627,
+  "1b1bb99b9520fa40": 1798812057.8299627,
+  "79c2f2a8e0debcdf": 1798812057.8299627,
+  "079b0ee943ddc3ed": 1798812057.8299627,
+  "9751f1c9b3e89bec": 1798812057.8299627,
+  "a2c5af232ea4cb92": 1798812057.8299627,
+  "0f5e6d6ab403eed6": 1798812057.8299627,
+  "e609cbaa4f949c47": 1798812057.8299627,
+  "07a5f72e8bfdc3c8": 1798812057.8299627,
+  "4e89095403828d94": 1798812057.8299627,
+  "287e37c7e66f3f87": 1798812057.8299627,
+  "389b1f1bcecb79e9": 1798812057.8299627,
+  "b1d0bc92ebf6b8dd": 1798812057.8299627,
+  "8fe33e49d509a0c1": 1798812057.8299627,
+  "fd9bedc6cb22cf1c": 1798812057.8299627,
+  "2fb5b7c8916e8ae8": 1798812057.8299627,
+  "4fdc1420c638d93c": 1798812057.8299627,
+  "0df4fcddcc1e359f": 1798812057.8299627,
+  "c411d8f5717e0238": 1798812057.8299627,
+  "f1e2be5a5d3ee033": 1798812057.8299627,
+  "b09d6cfb240d987e": 1798812057.8299627,
+  "05cd6973be8bd148": 1798812057.8299627,
+  "951e0281ebfa09b6": 1798812057.8299627,
+  "135f25d3d3376fec": 1798812057.8299627,
+  "5bb22da4797e59e1": 1798812057.8299627,
+  "c3a85769b47fec99": 1798812057.8299627
  },
  "posted": [
-  {
-   "d": "2026-11-10",
-   "t": 1794316157,
-   "c": "empresas",
-   "tema": "anthropic salida bolsa opv",
-   "title": "Anthropic fija su histórica salida a Bolsa para aspirar a una valoración de 1,4 billones de dólares"
-  },
   {
    "d": "2026-11-10",
    "t": 1794320205,
@@ -10674,6 +10704,16 @@
    "c": "materias_primas",
    "tema": "ue veto gnl ruso",
    "title": "🇪🇺 Europa prohíbe las importaciones de gas natural licuado procedente de Rusia"
+  },
+  {
+   "d": "2027-01-01",
+   "t": 1798812065,
+   "c": "empresas",
+   "tema": "oklo north carolina forging capacidad",
+   "title": "$OKLO asegura capacidad de forja en Carolina del Norte para sus futuros reactores nucleares",
+   "cartera": [
+    "OKLO"
+   ]
   }
  ],
  "calls": {
@@ -10689,7 +10729,7 @@
   },
   "2027-01-01": {
    "gemini-3.8-flash": 19,
-   "gemini-3.5-flash-lite": 20
+   "gemini-3.5-flash-lite": 21
   }
  },
  "exhausted": {
@@ -10703,11 +10743,11 @@
    "gemini-3.8-flash"
   ]
  },
- "last_call": 1798811140.849904,
+ "last_call": 1798812061.423679,
  "photos": [
   "pixabay:6485158"
  ],
- "ultima_valoracion": 1798811138.2149398,
+ "ultima_valoracion": 1798812057.8299627,
  "manual": [
   "2026-12-29-tarde.json#1",
   "2026-12-29-tarde.json#2",
